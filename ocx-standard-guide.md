@@ -1,4 +1,4 @@
-# OCX Standard の作り方（TEI を使わない場合）
+# OCX Standard の作り方（OCX のタグだけで書く場合）
 
 最終更新日: 2026-11-28 小木曽
 

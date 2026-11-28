@@ -4,7 +4,7 @@
 
 このページでは、**XHTML（HTML）のタグを少しだけ使って**、ブラウザで読める形のまま **OCX Standard 準拠の文書** を作る手順を説明します。例文には宮沢賢治「やまなし」（青空文庫）を用います。
 
-OCX のタグ（`ocx:r` や `ocx:odoriji` など）の一つ一つの使い方は、[OCX Standard の作り方（TEI を使わない場合）](ocx-standard-guide.md) と同じです。このページでは、XHTML と組み合わせるときに変わる点を中心に説明します。規則の詳細は [OCX Standard](ocx-standard.md) を参照してください。
+OCX のタグ（`ocx:r` や `ocx:odoriji` など）の一つ一つの使い方は、[OCX Standard の作り方（OCX のタグだけで書く場合）](ocx-standard-guide.md) と同じです。このページでは、XHTML と組み合わせるときに変わる点を中心に説明します。規則の詳細は [OCX Standard](ocx-standard.md) を参照してください。
 
 ## 目次
 - [1. この方法が向いている場合](#1-この方法が向いている場合)
@@ -26,7 +26,7 @@ OCX Standard の文書の作り方には、大きく三つあります。
 
 | 作り方 | 向いている場合 | 説明ページ |
 |---|---|---|
-| OCX のタグだけで書く | いちばん手軽に作りたい | [作り方（TEI を使わない場合）](ocx-standard-guide.md) |
+| OCX のタグだけで書く | いちばん手軽に作りたい | [作り方（OCX のタグだけで書く場合）](ocx-standard-guide.md) |
 | **XHTML のタグを少し使う** | ブラウザで読める形にしたい。見出しや段落を示したい。青空文庫などの HTML をもとに作りたい | このページ |
 | TEI と組み合わせる | 底本のページ、会話、詩歌の構造などを詳しく記述したい | [OCX Standard](ocx-standard.md) |
 
@@ -351,7 +351,7 @@ $ python check.py yamanashi.xhtml
 - [ ] すべての文の終わり（見出しの終わりを含む）に `<ocx:eos/>` がある
 - [ ] ルビは `ocx:r` で書き、XHTML の `ruby` タグを使っていない
 - [ ] `ocx:doc` を取り出して、XSD（`ocx-standard-tei.xsd`）と Schematron による検証を通る（[8章](#8-検証する)）
-- [ ] OCX のタグについて、[作り方（TEI を使わない場合）のチェックリスト](ocx-standard-guide.md#6-提出前のチェックリスト) の該当する項目を満たす
+- [ ] OCX のタグについて、[作り方（OCX のタグだけで書く場合）のチェックリスト](ocx-standard-guide.md#6-提出前のチェックリスト) の該当する項目を満たす
 
 ---
 
