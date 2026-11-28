@@ -47,6 +47,7 @@
 ## OpenCHJ XML（OCX）文書定義の更新履歴
 
 ### 2026.11
+- [OCX Standard の作り方（XHTML のタグを少し使う場合）](ocx-standard-xhtml-guide.md) を公開
 - [形態論情報データの形式](ocx-morph.md)（ドラフト）を公開
 - OCX Standard: 仕様にない要素・属性は処理せず、タグを取り去るだけとすること、制限語彙にない属性値は既定値で処理することを明記（[14.1](ocx-standard.md#141-解析用テキスト)）
 - OCX Standard: `ocx:proc` の中の `ocx:skip` は `ocx:skip` を優先し、`ocx:skip` の中に `ocx:proc` は置けないこと、`ocx:skip` は入れ子にできないことを明記（[13.2](ocx-standard.md#132-ocxskip解析対象外範囲)）
