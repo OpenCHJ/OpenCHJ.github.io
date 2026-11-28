@@ -295,7 +295,7 @@ OCX = "https://openchj.github.io/ns/ocx"
 xsd = etree.XMLSchema(etree.parse("ocx-standard-tei.xsd"))
 sch = isoschematron.Schematron(etree.parse("ocx-standard.sch"), store_report=True)
 
-for doc in etree.parse(sys.argv[1]).iter("{%s}doc" % OCX):
+for doc in etree.parse(sys.argv[1]).iter("{" + OCX + "}doc"):
     doc.tail = None
     one = etree.ElementTree(etree.fromstring(etree.tostring(doc)))  # ocx:doc を取り出す
     print(doc.get("textID"), "XSD:", xsd.validate(one), "Schematron:", sch.validate(one))
