@@ -46,6 +46,9 @@
 
 ## OpenCHJ XML（OCX）文書定義の更新履歴
 
+### 2026.12
+- OCX Standard: `ocx:skip tokenize="space"` の区切り文字（全角スペース・句読点・括弧）とその扱いを、解析ツールの動作に合わせて改訂（[13.2](ocx-standard.md#132-ocxskip解析対象外範囲)）
+
 ### 2026.11
 - [OCX Standard の作り方（XHTML のタグを少し使う場合）](ocx-standard-xhtml-guide.md) を公開
 - [形態論情報データの形式](ocx-morph.md)（ドラフト）を公開
