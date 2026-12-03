@@ -47,6 +47,7 @@
 ## OpenCHJ XML（OCX）文書定義の更新履歴
 
 ### 2026.12
+- OCX Standard: `ocx:proc` の中の `ocx:skip` で、`tokenize="space"` の区切りの判定に外側の辞書を用いることを明記（[13.2](ocx-standard.md#132-ocxskip解析対象外範囲)）
 - OCX Standard: `ocx:skip tokenize="space"` の区切り文字（全角スペース・句読点・括弧）とその扱いを、解析ツールの動作に合わせて改訂（[13.2](ocx-standard.md#132-ocxskip解析対象外範囲)）
 
 ### 2026.11
