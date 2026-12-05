@@ -1,8 +1,13 @@
-# [OpenCHJ 中納言](https://chunagon.ninjal.ac.jp/open-chj/) 更新履歴
+# OpenCHJ 更新履歴
+
+- [OpenCHJ 中納言の更新履歴](#openchj-中納言の更新履歴)（公開データの追加）
+- [OpenCHJ XML（OCX）文書定義の更新履歴](#openchj-xmlocx文書定義の更新履歴)
 
 ------
 
-## ver. 2026.5
+## [OpenCHJ 中納言](https://chunagon.ninjal.ac.jp/open-chj/)の更新履歴
+
+### ver. 2026.5
 虎寛本狂言集・上代歌謡（仏足石歌・歌経標式例歌）・青空文庫所収小説等13作品を追加
 
 - [虎寛本狂言集 /チーム瑞京](https://github.com/yuho-k/OpenCHJ-Torahiro) https://github.com/yuho-k/OpenCHJ-Torahiro
@@ -17,7 +22,7 @@
 
 ------
 
-## ver. 2025.11  
+### ver. 2025.11  
 短単位版「関西弁コーパス」を追加
 
 -  [短単位版「関西弁コーパス」ver. 1.0](https://doi.org/10.15084/0002000585) https://doi.org/10.15084/0002000585
@@ -28,7 +33,7 @@
 
 ------
 
-## ver. 2025.03  
+### ver. 2025.03  
 最初の公開
 
 - [源氏物語（渋谷栄一版）](https://github.com/togiso/OpenCHJ-Genji) https://github.com/togiso/OpenCHJ-Genji
