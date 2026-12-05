@@ -1,0 +1,15 @@
+---
+---
+
+@import "{{ site.theme }}";
+
+/* ヘッダーのタイトルの左に巻物マークを表示 */
+.project-name::before {
+  content: "";
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  margin-right: 0.35em;
+  vertical-align: -0.4em;
+  background: url("{{ '/assets/img/scroll-mark-white.svg' | relative_url }}") no-repeat center / contain;
+}
