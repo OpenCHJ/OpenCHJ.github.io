@@ -349,4 +349,20 @@ for (const [src, want, orig] of [
   assert.strictEqual(k.convert('a_b').xml, 'a_b');
   n += 2;
 }
+// ツールのページに載せている変換例（漢文用記号と代用表記で同じ出力になる）
+{
+  const want = '學<ocx:ins>びて</ocx:ins><ocx:del orig="而"/>時<ocx:ins>に</ocx:ins><ocx:del henID="h1" orig="習" mark="レ"/>之<ocx:ins>を</ocx:ins><ocx:ins henID="h1">習</ocx:ins><ocx:ins>ふ</ocx:ins>，<ocx:del henID="h2" orig="不" mark="二"/>亦<ocx:ins>た</ocx:ins>說<ocx:ins>しから</ocx:ins><ocx:ins henID="h2" mark="一">ず</ocx:ins>乎。<ocx:del henID="h3" orig="有" mark="レ"/>朋<ocx:ins henID="h3">有</ocx:ins><ocx:ins>り</ocx:ins><ocx:del henID="h4" orig="自" mark="二"/>遠方<ocx:ins henID="h4" mark="一">自</ocx:ins><ocx:ins>り</ocx:ins>來<ocx:ins>たる</ocx:ins>，<ocx:del henID="h5" orig="不" mark="二"/>亦<ocx:ins>た</ocx:ins>樂<ocx:ins>しから</ocx:ins><ocx:ins henID="h5" mark="一">ず</ocx:ins>乎。人<ocx:del henID="h6" orig="不" mark="レ"/>知<ocx:ins>ら</ocx:ins><ocx:ins henID="h6">ずして</ocx:ins><ocx:del orig="而"/><ocx:del henID="h7" orig="不" mark="レ"/>慍<ocx:ins henID="h7">ず</ocx:ins>，<ocx:del henID="h8" orig="不" mark="二"/>亦君子<ocx:ins>なら</ocx:ins><ocx:ins henID="h8" mark="一">ず</ocx:ins>乎。';
+  for (const src of [
+    '學(びて)[而]時(に)習(ふ)㆑之(を)，不{ず}㆓亦(た)說(しから)㆒乎。有(り)㆑朋自(り)㆓遠方㆒來(たる)，不{ず}㆓亦(た)樂(しから)㆒乎。人不{ずして}㆑知(ら)[而]不{ず}㆑慍，不{ず}㆓亦君子㆒(なら)乎。',
+    '學(びて)[而]時(に)習(ふ)ﾚ之(を)，不{ず}2亦(た)說(しから)1乎。有(り)ﾚ朋自(り)2遠方1來(たる)，不{ず}2亦(た)樂(しから)1乎。人不{ずして}ﾚ知(ら)[而]不{ず}ﾚ慍，不{ず}2亦君子1(なら)乎。',
+  ]) {
+    const r = k.convert(src);
+    assert.strictEqual(r.xml, want, 'ページの変換例');
+    assert.deepStrictEqual(r.warnings, [], 'ページの変換例（警告なし）');
+    assert.strictEqual(k.analysisText(r.xml),
+      '學びて時に之を習ふ，亦た說しからず乎。朋有り遠方自り來たる，亦た樂しからず乎。人知らずして慍ず，亦君子ならず乎。');
+    assert.strictEqual(k.restore(r.xml), '學而時習之，不亦說乎。有朋自遠方來，不亦樂乎。人不知而不慍，不亦君子乎。');
+    n++;
+  }
+}
 console.log('ok: ' + n + ' 件');
