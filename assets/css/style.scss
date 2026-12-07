@@ -13,3 +13,20 @@
   vertical-align: -0.4em;
   background: url("{{ '/assets/img/scroll-mark-white.svg' | relative_url }}") no-repeat center / contain;
 }
+
+/* 漢文用記号（U+3190〜U+319F）だけを、小さく色付きで表示するフォントに差し替える。
+   本文の仮名・漢数字と見分けやすくするため（assets/fonts/OFL.txt、tools/kunten-font） */
+@font-face {
+  font-family: "OpenCHJ Kunten";
+  src: url("{{ '/assets/fonts/openchj-kunten.woff2' | relative_url }}") format("woff2");
+  unicode-range: U+3190-319F;
+  font-display: swap;
+}
+body {
+  font-family: "OpenCHJ Kunten", "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.main-content code,
+.main-content pre,
+.main-content pre > code {
+  font-family: "OpenCHJ Kunten", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+}

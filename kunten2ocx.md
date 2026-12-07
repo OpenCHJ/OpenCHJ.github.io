@@ -7,7 +7,7 @@
 <div id="k2o">
 <style>
 #k2o textarea { width: 100%; box-sizing: border-box; font-size: 1.05rem; line-height: 1.6; padding: 0.5em; font-family: inherit; }
-#k2o .k2o-out { font-family: Consolas, "Liberation Mono", Menlo, monospace; font-size: 0.85rem; background: #f3f6fa; }
+#k2o .k2o-out { font-family: "OpenCHJ Kunten", Consolas, "Liberation Mono", Menlo, monospace; font-size: 0.85rem; background: #f3f6fa; }
 #k2o .k2o-keys { margin: 0.4em 0; display: flex; flex-wrap: wrap; gap: 0.25em; align-items: center; }
 #k2o .k2o-keys button { font-size: 1.25rem; min-width: 2.1em; padding: 0.1em 0.3em; cursor: pointer; }
 #k2o .k2o-keys .k2o-word { font-size: 0.9rem; min-width: 0; padding: 0.3em 0.6em; }
