@@ -5,7 +5,7 @@ const k = require('../assets/js/kunten2ocx.js');
 
 // 入力から返り点・補った文字・括弧を取り除いた原文
 function original(src) {
-  return Array.from(src.replace(/[(（][^)）]*[)）]/g, '').replace(/[{｛][^}｝]*[}｝]/g, '').replace(/[\[［\]］_＿]/g, ''))
+  return Array.from(src.replace(/\([^)]*\)/g, '').replace(/\{[^}]*\}/g, '').replace(/[\[\]_]/g, ''))
     .filter((c) => !(c in k.MARK_NAME) && c !== k.TATE).join('');
 }
 
@@ -118,12 +118,6 @@ const CASES = [
     "src": "所㆐以㆑然",
     "want": "<ocx:del henID=\"h1\" orig=\"所以\" mark=\"レ\"/>然<ocx:ins henID=\"h1\">所以</ocx:ins>",
     "text": "然所以"
-  },
-  {
-    "name": "全角の括弧",
-    "src": "不｛ズ｝㆑猒（ヲ）［而］",
-    "want": "<ocx:del henID=\"h1\" orig=\"不\" mark=\"レ\"/>猒<ocx:ins>ヲ</ocx:ins><ocx:ins henID=\"h1\">ズ</ocx:ins><ocx:del orig=\"而\"/>",
-    "text": "猒ヲズ"
   },
   {
     "name": "返り点のない文",
@@ -283,6 +277,8 @@ for (const [alt, std] of [
 for (const [src, opts] of [
   ['1知', undefined], ['知、1人', undefined], ['不１知２', undefined], ['不ｊ知', undefined],
   ['不ﾚ知2其人1', { alt: false }], ['所-以', { alt: false }],
+  // 全角の括弧・アンダースコアは、本文の文字として残す
+  ['知（ヲ）', undefined], ['学［而］時', undefined], ['不｛ズ｝知', undefined], ['死＿シ', undefined],
   ['知-', undefined], ['-知', undefined], ['知ラ-人', undefined], ['知－人', undefined],
 ]) {
   const r = k.convert(src, opts);
@@ -327,7 +323,6 @@ for (const [src, text, orig] of [
 // _ は、返って読む字を入れる位置
 for (const [src, want, orig] of [
   ['可{ベ}㆑死_シ', '<ocx:del henID="h1" orig="可" mark="レ"/>死<ocx:ins henID="h1">ベ</ocx:ins>シ', '可死シ'],
-  ['可{ベ}㆑死＿シ', '<ocx:del henID="h1" orig="可" mark="レ"/>死<ocx:ins henID="h1">ベ</ocx:ins>シ', '可死シ'],
   ['不{ザ}㆑可{ベカラ}㆑知_ル', '<ocx:del henID="h1" orig="不" mark="レ"/><ocx:del henID="h2" orig="可" mark="レ"/>知' +
     '<ocx:ins henID="h2">ベカラ</ocx:ins><ocx:ins henID="h1">ザ</ocx:ins>ル', '不可知ル'],
   ['不{ザ}㆑可{ベカラ}_(ル)㆑知', '<ocx:del henID="h1" orig="不" mark="レ"/><ocx:del henID="h2" orig="可" mark="レ"/>知' +
