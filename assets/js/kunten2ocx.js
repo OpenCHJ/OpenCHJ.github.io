@@ -5,7 +5,7 @@
  * 入力は原文の順序で書き、返り点を Unicode の漢文用記号（U+3191〜U+319F）で示す。
  * 出力は読む順（訓読順）の本文で、原文との違いを ocx:del / ocx:ins に記録する。
  *
- *   不㆑猒(ズ)      -> <ocx:del henID="h1" orig="不" mark="レ"/>猒<ocx:ins henID="h1">ズ</ocx:ins>
+ *   不{ズ}㆑猒      -> <ocx:del henID="h1" orig="不" mark="レ"/>猒<ocx:ins henID="h1">ズ</ocx:ins>
  *
  * 返り点は、手で入力しやすい代用表記（不ﾚ知2其人1）でも書ける。
  *
@@ -49,7 +49,7 @@
   ['レ', '二', '三', '四', '中', '下', '乙', '丙', '丁', '地', '人', '一レ', '上レ', '甲レ', '天レ']
     .forEach(function (m) { DEL_MARKS[m] = 1; });
 
-  // 再読文字と、二度目の読みの既定値（( ) で指定がない場合に使う）
+  // 再読文字と、二度目の読みの既定値（{ } で指定がない場合に使う）
   var SAIDOKU = {
     '未': 'ズ', '将': 'ス', '將': 'ス', '且': 'ス', '当': 'ベシ', '當': 'ベシ',
     '応': 'ベシ', '應': 'ベシ', '宜': 'ベシ', '須': 'ベシ',
@@ -58,6 +58,7 @@
 
   var OPEN_SUPP = '(（', CLOSE_SUPP = ')）';
   var OPEN_OKI = '[［', CLOSE_OKI = ']］';
+  var OPEN_YOMI = '{｛', CLOSE_YOMI = '}｝';
 
   function has(obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); }
 
@@ -81,10 +82,11 @@
 
   // ---- 字句解析 -----------------------------------------------------------
 
-  // 漢字 1 字（竪点でつないだ場合は複数字）と、それに付く送り仮名・返り点・( )
+  // 漢字 1 字（竪点でつないだ場合は複数字）と、それに付く送り仮名・返り点・( )・{ }
   function Unit(base) {
     this.base = base;
-    this.tail = [];        // [{k: 'k', t: 送り仮名} | {k: 'p', t: ( ) の中身}] を書かれた順に
+    this.tail = [];        // [{k: 'k', t: 送り仮名} | {k: 'p', t: ( ) の中身（補読）}] を書かれた順に
+    this.yomi = null;      // { } で指定された読み（この字を読み替える仮名）
     this.marks = [];       // 返り点（名前に直したもの）
     this.alt = '';         // 代用表記で書かれた返り点（書かれたままの文字）
     this.failed = false;   // 返り点の対応が取れなかった
@@ -149,6 +151,11 @@
           var body = group(CLOSE_SUPP);
           if (body === null) break;
           if (body) u.tail.push({ k: 'p', t: body });
+        } else if (OPEN_YOMI.indexOf(c) >= 0) {
+          var yomi = group(CLOSE_YOMI);
+          if (yomi === null) break;
+          if (u.yomi !== null) warn('「' + base + '」に { } が複数あります。最後のものを使います');
+          if (yomi) u.yomi = yomi;
         } else {
           break;
         }
@@ -166,6 +173,10 @@
       } else if (OPEN_OKI.indexOf(c) >= 0) {
         body = group(CLOSE_OKI);
         if (body === null) { pushText(c); i++; } else if (body) tokens.push({ type: 'okiji', t: body });
+      } else if (OPEN_YOMI.indexOf(c) >= 0) {
+        warn('{ } が漢字の直後にありません（本文の文字として残します）');
+        pushText(c);
+        i++;
       } else if (has(MARK_NAME, c) || c === TATE) {
         warn('返り点 ' + c + ' が漢字に付いていません（無視します）');
         i++;
@@ -280,65 +291,34 @@
     if (mark && this.withMark) a += ' mark=' + quoteAttr(mark);
     return '<' + this.p + 'ins' + a + '>' + escapeText(text) + '</' + this.p + 'ins>';
   };
-  Writer.prototype.insUnit = function (c, text) { // 返って読む字 c を、読む位置に書く
-    if (text === undefined) {
-      if (c.saidoku) {
+  Writer.prototype.supp = function (u) { // ( ) で書かれた補読
+    var self = this;
+    return u.tail.filter(function (x) { return x.k === 'p'; }).map(function (x) { return self.ins(x.t); }).join('');
+  };
+  Writer.prototype.landed = function (c) { // 返って読む字 c を、読む位置に書く
+    var text;
+    if (c.saidoku) {
+      text = c.yomi;
+      if (text === null) {
         text = SAIDOKU[c.base];
-        this.warn('再読文字「' + c.base + '」の二度目の読みが ( ) で指定されていません。既定の「' + text + '」を使います');
-      } else {
-        text = c.orig();
+        this.warn('再読文字「' + c.base + '」の二度目の読みが { } で指定されていません。既定の「' + text + '」を使います');
       }
+      return this.ins(text, c.henId, c.insMark);
     }
-    return this.ins(text, c.henId, c.insMark);
+    text = (c.yomi !== null ? c.yomi : c.base) + c.okuri();
+    return this.ins(text, c.henId, c.insMark) + this.supp(c);
   };
   Writer.prototype.unit = function (u) {
     var self = this;
     if (u.deferred) { // 原文での位置
-      if (u.saidoku) return escapeText(u.orig()) + this.del('', u.henId, u.delMark);
+      if (u.saidoku) return escapeText(u.orig()) + this.del('', u.henId, u.delMark) + this.supp(u);
       return this.del(u.orig(), u.henId, u.delMark);
     }
-
-    var landing = flatten(u);
-    var text = new Map(), extra = new Map(); // ( ) で指定された読み / 補読
-
-    function assign(cands, t, owner) {
-      for (var i = 0; i < cands.length; i++) {
-        if (!text.has(cands[i])) {
-          text.set(cands[i], t);
-          return cands[i];
-        }
-      }
-      if (!extra.has(owner)) extra.set(owner, []);
-      extra.get(owner).push(t);
-      return null;
-    }
-
-    // ( ) は、書かれた位置より後に読む字へ、読む順に割り当てる
-    var slots = u.tail.map(function (x) {
-      return { k: x.k, t: x.t, target: x.k === 'p' ? assign(landing, x.t, u) : null };
-    });
-    landing.forEach(function (d) {
-      d.tail.forEach(function (x) { if (x.k === 'p') assign(flatten(d), x.t, d); });
-    });
-
-    function put(x) {
-      return self.insUnit(x, text.get(x)) +
-        (extra.get(x) || []).map(function (t) { return self.ins(t); }).join('');
-    }
-
-    var out = escapeText(u.base), n = 0;
-    slots.forEach(function (sl) {
-      if (sl.k === 'k') {
-        out += escapeText(sl.t);
-      } else if (sl.target) { // 読みを指定された字までを、この位置に書く
-        var m = landing.indexOf(sl.target);
-        out += landing.slice(n, m + 1).map(put).join('');
-        n = m + 1;
-      } else {
-        out += self.ins(sl.t); // 補読
-      }
-    });
-    return out + landing.slice(n).map(put).join('') + (u.failed ? escapeText(u.alt) : '');
+    // { } の付いた、返らない字: その場で読み替える
+    var out = u.yomi !== null ? this.del(u.base, u.henId) + this.ins(u.yomi, u.henId) : escapeText(u.base);
+    u.tail.forEach(function (x) { out += x.k === 'k' ? escapeText(x.t) : self.ins(x.t); });
+    return out + flatten(u).map(function (c) { return self.landed(c); }).join('') +
+      (u.failed ? escapeText(u.alt) : '');
   };
 
   // 「。」（直後の閉じ括弧を含む）のあとに文境界を入れる
@@ -370,7 +350,7 @@
     units.forEach(function (u) { classify(u, warn, o.saidoku); });
     readingOrder(units, warn);
     var w = new Writer(o, warn);
-    units.forEach(function (u) { if (u.deferred) u.henId = w.newId(); });
+    units.forEach(function (u) { if (u.deferred || u.yomi !== null) u.henId = w.newId(); });
     var xml = tokens.map(function (t) {
       if (t instanceof Unit) return w.unit(t);
       if (t.type === 'okiji') return w.del(t.t);
