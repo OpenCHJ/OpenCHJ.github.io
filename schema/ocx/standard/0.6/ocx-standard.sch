@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  OCX Standard v0.62β Schematron rules (ISO Schematron, XPath 1.0)
+  OCX Standard v0.63β Schematron rules (ISO Schematron, XPath 1.0)
   https://openchj.github.io/ocx-standard
 
   Rules that the XSDs (ocx-standard.xsd, ocx-standard-tei.xsd) cannot
@@ -10,7 +10,7 @@
 <sch:schema xmlns:sch="http://purl.oclc.org/dsdl/schematron"
             queryBinding="xslt" xml:lang="ja">
 
-  <sch:title>OCX Standard v0.62β</sch:title>
+  <sch:title>OCX Standard v0.63β</sch:title>
 
   <sch:ns prefix="ocx" uri="https://openchj.github.io/ns/ocx"/>
   <sch:ns prefix="tei" uri="http://www.tei-c.org/ns/1.0"/>
@@ -27,7 +27,7 @@
     </sch:rule>
   </sch:pattern>
 
-  <!-- 15.1 文境界 -->
+  <!-- 16.1 文境界 -->
   <sch:pattern id="sentence-boundary">
     <sch:rule context="ocx:doc">
       <sch:assert test="not(ancestor::ocx:doc)">
@@ -37,7 +37,7 @@
         同じファイルの中で ocx:doc の textID を重複させてはなりません（4.1）。
       </sch:assert>
       <sch:assert test=".//tei:s or .//ocx:eos">
-        文境界が示されていません。tei:s または ocx:eos で文境界を示します（6, 15.1）。
+        文境界が示されていません。tei:s または ocx:eos で文境界を示します（6, 16.1）。
       </sch:assert>
     </sch:rule>
   </sch:pattern>
@@ -98,16 +98,16 @@
     </sch:rule>
   </sch:pattern>
 
-  <!-- 13.2 解析制御の入れ子 -->
+  <!-- 14.2 解析制御の入れ子 -->
   <sch:pattern id="proc-skip">
     <sch:rule context="ocx:proc">
       <sch:assert test="not(ancestor::ocx:skip)">
-        ocx:skip の内部に ocx:proc を置いてはなりません（13.2）。
+        ocx:skip の内部に ocx:proc を置いてはなりません（14.2）。
       </sch:assert>
     </sch:rule>
     <sch:rule context="ocx:skip">
       <sch:assert test="not(ancestor::ocx:skip)">
-        ocx:skip は入れ子にしてはなりません（13.2）。
+        ocx:skip は入れ子にしてはなりません（14.2）。
       </sch:assert>
     </sch:rule>
   </sch:pattern>
@@ -126,6 +126,35 @@
     <sch:rule context="ocx:corr">
       <sch:assert test="@orig != '' or node()">
         ocx:corr の要素内容と @orig の両方が空であってはなりません（11.1）。
+      </sch:assert>
+    </sch:rule>
+  </sch:pattern>
+
+  <!-- 12.1 返読 -->
+  <sch:pattern id="hendoku">
+    <sch:rule context="ocx:hendokuOrig">
+      <sch:assert test="@orig != ''">
+        ocx:hendokuOrig の @orig は空であってはなりません（12.1）。
+      </sch:assert>
+      <sch:assert test="count(ancestor::ocx:doc[1]//ocx:hendokuOrig[@henID = current()/@henID]) = 1">
+        同じ ocx:doc の中で、同じ henID を持つ ocx:hendokuOrig は一つだけです（12.1）。
+      </sch:assert>
+      <sch:assert test="count(ancestor::ocx:doc[1]//ocx:hendoku[@henID = current()/@henID]) = 1">
+        ocx:hendokuOrig には、同じ henID を持つ ocx:hendoku が同じ ocx:doc の中に一つ必要です（12.1）。
+      </sch:assert>
+    </sch:rule>
+    <sch:rule context="ocx:hendoku">
+      <sch:assert test="normalize-space(.) != ''">
+        ocx:hendoku の要素内容は空であってはなりません（12.1）。
+      </sch:assert>
+      <sch:assert test="not(ancestor::ocx:hendoku)">
+        ocx:hendoku は入れ子にしてはなりません（12.1）。
+      </sch:assert>
+      <sch:assert test="count(ancestor::ocx:doc[1]//ocx:hendoku[@henID = current()/@henID]) = 1">
+        同じ ocx:doc の中で、同じ henID を持つ ocx:hendoku は一つだけです（12.1）。
+      </sch:assert>
+      <sch:assert test="preceding::ocx:hendokuOrig[@henID = current()/@henID][generate-id(ancestor::ocx:doc[1]) = generate-id(current()/ancestor::ocx:doc[1])]">
+        ocx:hendoku より前に、同じ henID を持つ ocx:hendokuOrig が同じ ocx:doc の中に必要です（12.1）。
       </sch:assert>
     </sch:rule>
   </sch:pattern>

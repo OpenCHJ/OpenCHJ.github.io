@@ -4,6 +4,7 @@
 
      
 ### [更新履歴](history.md)
+- 2026/12/07 　   [OCX Standard](ocx-standard.md) を v0.63β に更新し、返読を表すタグ（`ocx:hendokuOrig`, `ocx:hendoku`）を追加しました。
 - 2026/12/05 　   サイトのアイコン（favicon とヘッダーの巻物マーク）を追加しました。
 - 2026/11/20 　   [OCX Standard](ocx-standard.md) を v0.62β に更新し、[作り方のページ](ocx-standard-guide.md)、検証用スキーマ（XSD・Schematron）、[形態論情報データの形式](ocx-morph.md)（ドラフト）を公開しました。
 - 2026/05/31 　   「虎寛本狂言集」「上代歌謡（仏足石歌・歌経標式例歌）」「青空文庫所収小説等13作品」を追加しました。
