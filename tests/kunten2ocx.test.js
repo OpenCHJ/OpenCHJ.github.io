@@ -5,7 +5,7 @@ const k = require('../assets/js/kunten2ocx.js');
 
 // 入力から返り点・補った文字・括弧を取り除いた原文
 function original(src) {
-  return Array.from(src.replace(/[(（][^)）]*[)）]/g, '').replace(/[\[［\]］]/g, ''))
+  return Array.from(src.replace(/[(（][^)）]*[)）]/g, '').replace(/[{｛][^}｝]*[}｝]/g, '').replace(/[\[［\]］]/g, ''))
     .filter((c) => !(c in k.MARK_NAME) && c !== k.TATE).join('');
 }
 
@@ -13,7 +13,7 @@ function original(src) {
 const CASES = [
   {
     "name": "レ点＋読みの指定",
-    "src": "不㆑猒(ズ)",
+    "src": "不{ズ}㆑猒",
     "want": "<ocx:del henID=\"h1\" orig=\"不\" mark=\"レ\"/>猒<ocx:ins henID=\"h1\">ズ</ocx:ins>",
     "text": "猒ズ"
   },
@@ -24,14 +24,14 @@ const CASES = [
     "text": "其人知不"
   },
   {
-    "name": "読みを送り仮名の前に置く",
-    "src": "可㆑死(ベ)シ",
-    "want": "<ocx:del henID=\"h1\" orig=\"可\" mark=\"レ\"/>死<ocx:ins henID=\"h1\">ベ</ocx:ins>シ",
+    "name": "読みと送り仮名",
+    "src": "可{ベ}シ㆑死",
+    "want": "<ocx:del henID=\"h1\" orig=\"可シ\" mark=\"レ\"/>死<ocx:ins henID=\"h1\">ベシ</ocx:ins>",
     "text": "死ベシ"
   },
   {
     "name": "今昔物語集の例",
-    "src": "「我垢穢ヲ不㆑猒(ズ)」ト云テ",
+    "src": "「我垢穢ヲ不{ズ}㆑猒」ト云テ",
     "want": "「我垢穢ヲ<ocx:del henID=\"h1\" orig=\"不\" mark=\"レ\"/>猒<ocx:ins henID=\"h1\">ズ</ocx:ins>」ト云テ",
     "text": "「我垢穢ヲ猒ズ」ト云テ"
   },
@@ -42,21 +42,21 @@ const CASES = [
     "text": "知不可不"
   },
   {
-    "name": "レ点の連続に読みを順に指定",
-    "src": "不㆑可㆑知(ベカラ)(ズ)",
+    "name": "レ点の連続に読みを指定",
+    "src": "不{ズ}㆑可{ベカラ}㆑知",
     "want": "<ocx:del henID=\"h1\" orig=\"不\" mark=\"レ\"/><ocx:del henID=\"h2\" orig=\"可\" mark=\"レ\"/>知<ocx:ins henID=\"h2\">ベカラ</ocx:ins><ocx:ins henID=\"h1\">ズ</ocx:ins>",
     "text": "知ベカラズ"
   },
   {
-    "name": "読みを返って読む字の後ろに書く",
-    "src": "不㆑知(ズ)㆓其人㆒",
+    "name": "読みと一二点",
+    "src": "不{ズ}㆑知㆓其人㆒",
     "want": "<ocx:del henID=\"h1\" orig=\"不\" mark=\"レ\"/><ocx:del henID=\"h2\" orig=\"知\" mark=\"二\"/>其人<ocx:ins henID=\"h2\" mark=\"一\">知</ocx:ins><ocx:ins henID=\"h1\">ズ</ocx:ins>",
     "text": "其人知ズ"
   },
   {
-    "name": "読みと送り仮名と返読の順",
-    "src": "不㆑可㆑死(ベ)シ",
-    "want": "<ocx:del henID=\"h1\" orig=\"不\" mark=\"レ\"/><ocx:del henID=\"h2\" orig=\"可\" mark=\"レ\"/>死<ocx:ins henID=\"h2\">ベ</ocx:ins>シ<ocx:ins henID=\"h1\">不</ocx:ins>",
+    "name": "レ点の連続と読み・送り仮名",
+    "src": "不㆑可{ベ}シ㆑死",
+    "want": "<ocx:del henID=\"h1\" orig=\"不\" mark=\"レ\"/><ocx:del henID=\"h2\" orig=\"可シ\" mark=\"レ\"/>死<ocx:ins henID=\"h2\">ベシ</ocx:ins><ocx:ins henID=\"h1\">不</ocx:ins>",
     "text": "死ベシ不"
   },
   {
@@ -91,7 +91,7 @@ const CASES = [
   },
   {
     "name": "再読文字",
-    "src": "未ダ㆑知ラ(ズ)",
+    "src": "未ダ{ズ}㆑知ラ",
     "want": "未ダ<ocx:del henID=\"h1\" orig=\"\" mark=\"レ\"/>知ラ<ocx:ins henID=\"h1\">ズ</ocx:ins>",
     "text": "未ダ知ラズ"
   },
@@ -121,9 +121,9 @@ const CASES = [
   },
   {
     "name": "全角の括弧",
-    "src": "不㆑猒（ズ）［而］",
-    "want": "<ocx:del henID=\"h1\" orig=\"不\" mark=\"レ\"/>猒<ocx:ins henID=\"h1\">ズ</ocx:ins><ocx:del orig=\"而\"/>",
-    "text": "猒ズ"
+    "src": "不｛ズ｝㆑猒（ヲ）［而］",
+    "want": "<ocx:del henID=\"h1\" orig=\"不\" mark=\"レ\"/>猒<ocx:ins>ヲ</ocx:ins><ocx:ins henID=\"h1\">ズ</ocx:ins><ocx:del orig=\"而\"/>",
+    "text": "猒ヲズ"
   },
   {
     "name": "返り点のない文",
@@ -133,7 +133,7 @@ const CASES = [
   },
   {
     "name": "XML の特殊文字",
-    "src": "不㆑知(<&>)",
+    "src": "不{<&>}㆑知",
     "want": "<ocx:del henID=\"h1\" orig=\"不\" mark=\"レ\"/>知<ocx:ins henID=\"h1\">&lt;&amp;&gt;</ocx:ins>",
     "text": "知<&>"
   }
@@ -142,7 +142,7 @@ const CASES = [
 const OPTION_CASES = [
   {
     "name": "mark を記録しない",
-    "src": "不㆑猒(ズ)",
+    "src": "不{ズ}㆑猒",
     "opts": {
       "mark": false
     },
@@ -150,7 +150,7 @@ const OPTION_CASES = [
   },
   {
     "name": "接頭辞なし",
-    "src": "不㆑猒(ズ)",
+    "src": "不{ズ}㆑猒",
     "opts": {
       "prefix": ""
     },
@@ -158,7 +158,7 @@ const OPTION_CASES = [
   },
   {
     "name": "再読文字を判定しない",
-    "src": "未㆑知(ズ)",
+    "src": "未{ズ}㆑知",
     "opts": {
       "saidoku": false
     },
@@ -258,14 +258,14 @@ for (const c of WARN_CASES) {
 }
 // 代用表記: 漢文用記号で書いた場合と同じ出力になる
 for (const [alt, std] of [
-  ['不ﾚ猒(ズ)', '不㆑猒(ズ)'],
+  ['不{ズ}ﾚ猒', '不{ズ}㆑猒'],
   ['不ﾚ知2其人1', '不㆑知㆓其人㆒'],
   ['有g能為2狗盗1者j', '有㆘能為㆓狗盗㆒者㆖'],
   ['有G能為2狗盗1者J', '有㆘能為㆓狗盗㆒者㆖'],
   ['欲3得2其人1', '欲㆔得㆓其人㆒'],
   ['甲2乙1ﾚ丙', '甲㆓乙㆒㆑丙'],
   ['不ﾚ知ラ2其ノ人ヲ1', '不㆑知ラ㆓其ノ人ヲ㆒'],
-  ['未ダﾚ知ラ(ズ)', '未ダ㆑知ラ(ズ)'],
+  ['未ダ{ズ}ﾚ知ラ', '未ダ{ズ}㆑知ラ'],
   ['使2人(ヲシテ)往1', '使㆓人(ヲシテ)往㆒'],
   ['為t知h其o人k', '為㆜知㆛其㆚人㆙'],
   ['聞g知c其人j', '聞㆘知㆗其人㆖'],
@@ -296,5 +296,32 @@ for (const src of ['巻1', '第2章', '1知2', '知ラt']) {
   assert.strictEqual(r.xml, src, src);
   assert.ok(r.warnings.length > 0 && /本文の文字として残します/.test(r.warnings[0].message), src + '（警告）');
   n++;
+}
+// ( ) は補読（送り仮名）、{ } は読み替え
+for (const [src, text, orig] of [
+  ['學(て)[而]時(に)習(ふ)㆑之(を)', '學て時に之を習ふ', '學而時習之'],
+  ['不{ず}㆓亦(た)說(しから)㆒乎', '亦た說しからず乎', '不亦說乎'],
+  ['有(り)㆑朋自(り)㆓遠方㆒來(たる)', '朋有り遠方自り來たる', '有朋自遠方來'],
+  ['人不{ず}(して)㆑知(ら)[而]不{ず}㆑慍(ら)', '人知らずして慍らず', '人不知而不慍'],
+  ['未(だ){ず}㆑知(ら)', '未だ知らず', '未知'],
+  ['(蓋し)知', '蓋し知', '知'],
+]) {
+  const r = k.convert(src);
+  assert.strictEqual(k.analysisText(r.xml), text, src);
+  assert.strictEqual(k.restore(r.xml), orig, src + '（原文の復元）');
+  assert.deepStrictEqual(r.warnings, [], src + '（警告なし）');
+  n++;
+}
+{
+  // 補読は、返って読む字の対とは別の ins になる
+  assert.strictEqual(k.convert('習(ふ)㆑之(を)').xml,
+    '<ocx:del henID="h1" orig="習" mark="レ"/>之<ocx:ins>を</ocx:ins><ocx:ins henID="h1">習</ocx:ins><ocx:ins>ふ</ocx:ins>');
+  // 返らない字の読み替えは、その場の del と ins の対になる
+  assert.strictEqual(k.convert('之{の}人').xml, '<ocx:del henID="h1" orig="之"/><ocx:ins henID="h1">の</ocx:ins>人');
+  // 漢字に付かない { } は本文に残して警告する
+  const r = k.convert('、{ズ}知');
+  assert.strictEqual(r.xml, '、{ズ}知');
+  assert.strictEqual(r.warnings.length, 1);
+  n += 3;
 }
 console.log('ok: ' + n + ' 件');

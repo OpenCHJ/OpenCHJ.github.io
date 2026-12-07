@@ -6,7 +6,7 @@
   var input = $('k2o-in'), output = $('k2o-out');
   if (!k || !input || !output) return;
 
-  var SAMPLE = '「我垢穢ヲ不㆑猒(ズ)」ト云テ\n不㆑知㆓其人㆒\n未ダ㆑知ラ(ズ)\n使㆓人(ヲシテ)往㆒\n学[而]時習㆑之';
+  var SAMPLE = '「我垢穢ヲ不{ズ}㆑猒」ト云テ\n不㆑知㆓其人㆒\n未ダ{ズ}㆑知ラ\n使㆓人(ヲシテ)往㆒\n學(て)[而]時(に)習(ふ)㆑之(を)，不{ず}㆓亦(た)說(しから)㆒乎。';
 
   // 返り点などを入力するボタン
   var keys = $('k2o-keys');
@@ -24,7 +24,8 @@
   }
   // ボタンの表示は普通の文字にする（漢文用記号は字形が小さく、見分けにくいため）
   k.MARKS.forEach(function (c) { addKey(k.MARK_NAME[c] || '竪', c, NAMES[c] + 'を入力'); });
-  addKey('( )', '()', '読み・補読の括弧を入力', true);
+  addKey('( )', '()', '補読の括弧を入力', true);
+  addKey('{ }', '{}', '読み替えの括弧を入力', true);
   addKey('[ ]', '[]', '置き字の括弧を入力', true);
   var sample = document.createElement('button');
   sample.type = 'button';
@@ -37,7 +38,7 @@
   function insert(text) {
     var s = input.selectionStart, e = input.selectionEnd, v = input.value;
     var pos;
-    if (text.length === 2 && (text === '()' || text === '[]')) {
+    if (text.length === 2 && (text === '()' || text === '{}' || text === '[]')) {
       var sel = v.slice(s, e);
       input.value = v.slice(0, s) + text[0] + sel + text[1] + v.slice(e);
       pos = sel ? e + 2 : s + 1;
