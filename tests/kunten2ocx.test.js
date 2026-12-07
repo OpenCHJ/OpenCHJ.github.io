@@ -1,0 +1,259 @@
+// kunten2ocx のテスト。  node tests/kunten2ocx.test.js
+'use strict';
+const assert = require('assert');
+const k = require('../assets/js/kunten2ocx.js');
+
+// 入力から返り点・補った文字・括弧を取り除いた原文
+function original(src) {
+  return Array.from(src.replace(/[(（][^)）]*[)）]/g, '').replace(/[\[［\]］]/g, ''))
+    .filter((c) => !(c in k.MARK_NAME) && c !== k.TATE).join('');
+}
+
+// [説明, 入力, 期待する出力, 解析用テキスト]
+const CASES = [
+  {
+    "name": "レ点＋読みの指定",
+    "src": "不㆑猒(ズ)",
+    "want": "<ocx:del henID=\"h1\" orig=\"不\" mark=\"レ\"/>猒<ocx:ins henID=\"h1\">ズ</ocx:ins>",
+    "text": "猒ズ"
+  },
+  {
+    "name": "レ点＋一二点",
+    "src": "不㆑知㆓其人㆒",
+    "want": "<ocx:del henID=\"h1\" orig=\"不\" mark=\"レ\"/><ocx:del henID=\"h2\" orig=\"知\" mark=\"二\"/>其人<ocx:ins henID=\"h2\" mark=\"一\">知</ocx:ins><ocx:ins henID=\"h1\">不</ocx:ins>",
+    "text": "其人知不"
+  },
+  {
+    "name": "読みを送り仮名の前に置く",
+    "src": "可㆑死(ベ)シ",
+    "want": "<ocx:del henID=\"h1\" orig=\"可\" mark=\"レ\"/>死<ocx:ins henID=\"h1\">ベ</ocx:ins>シ",
+    "text": "死ベシ"
+  },
+  {
+    "name": "今昔物語集の例",
+    "src": "「我垢穢ヲ不㆑猒(ズ)」ト云テ",
+    "want": "「我垢穢ヲ<ocx:del henID=\"h1\" orig=\"不\" mark=\"レ\"/>猒<ocx:ins henID=\"h1\">ズ</ocx:ins>」ト云テ",
+    "text": "「我垢穢ヲ猒ズ」ト云テ"
+  },
+  {
+    "name": "レ点の連続",
+    "src": "不㆑可㆑不㆑知",
+    "want": "<ocx:del henID=\"h1\" orig=\"不\" mark=\"レ\"/><ocx:del henID=\"h2\" orig=\"可\" mark=\"レ\"/><ocx:del henID=\"h3\" orig=\"不\" mark=\"レ\"/>知<ocx:ins henID=\"h3\">不</ocx:ins><ocx:ins henID=\"h2\">可</ocx:ins><ocx:ins henID=\"h1\">不</ocx:ins>",
+    "text": "知不可不"
+  },
+  {
+    "name": "レ点の連続に読みを順に指定",
+    "src": "不㆑可㆑知(ベカラ)(ズ)",
+    "want": "<ocx:del henID=\"h1\" orig=\"不\" mark=\"レ\"/><ocx:del henID=\"h2\" orig=\"可\" mark=\"レ\"/>知<ocx:ins henID=\"h2\">ベカラ</ocx:ins><ocx:ins henID=\"h1\">ズ</ocx:ins>",
+    "text": "知ベカラズ"
+  },
+  {
+    "name": "読みを返って読む字の後ろに書く",
+    "src": "不㆑知(ズ)㆓其人㆒",
+    "want": "<ocx:del henID=\"h1\" orig=\"不\" mark=\"レ\"/><ocx:del henID=\"h2\" orig=\"知\" mark=\"二\"/>其人<ocx:ins henID=\"h2\" mark=\"一\">知</ocx:ins><ocx:ins henID=\"h1\">ズ</ocx:ins>",
+    "text": "其人知ズ"
+  },
+  {
+    "name": "読みと送り仮名と返読の順",
+    "src": "不㆑可㆑死(ベ)シ",
+    "want": "<ocx:del henID=\"h1\" orig=\"不\" mark=\"レ\"/><ocx:del henID=\"h2\" orig=\"可\" mark=\"レ\"/>死<ocx:ins henID=\"h2\">ベ</ocx:ins>シ<ocx:ins henID=\"h1\">不</ocx:ins>",
+    "text": "死ベシ不"
+  },
+  {
+    "name": "上下点と一二点の入れ子",
+    "src": "有㆘能為㆓狗盗㆒者㆖",
+    "want": "<ocx:del henID=\"h1\" orig=\"有\" mark=\"下\"/>能<ocx:del henID=\"h2\" orig=\"為\" mark=\"二\"/>狗盗<ocx:ins henID=\"h2\" mark=\"一\">為</ocx:ins>者<ocx:ins henID=\"h1\" mark=\"上\">有</ocx:ins>",
+    "text": "能狗盗為者有"
+  },
+  {
+    "name": "一二三点",
+    "src": "欲㆔得㆓其人㆒",
+    "want": "<ocx:del henID=\"h1\" orig=\"欲\" mark=\"三\"/><ocx:del henID=\"h2\" orig=\"得\" mark=\"二\"/>其人<ocx:ins henID=\"h2\" mark=\"一\">得</ocx:ins><ocx:ins henID=\"h1\">欲</ocx:ins>",
+    "text": "其人得欲"
+  },
+  {
+    "name": "一レ点",
+    "src": "甲㆓乙㆒㆑丙",
+    "want": "<ocx:del henID=\"h1\" orig=\"甲\" mark=\"二\"/><ocx:del henID=\"h2\" orig=\"乙\" mark=\"一レ\"/>丙<ocx:ins henID=\"h2\">乙</ocx:ins><ocx:ins henID=\"h1\">甲</ocx:ins>",
+    "text": "丙乙甲"
+  },
+  {
+    "name": "送り仮名付きの返読",
+    "src": "不㆑知ラ㆓其ノ人ヲ㆒",
+    "want": "<ocx:del henID=\"h1\" orig=\"不\" mark=\"レ\"/><ocx:del henID=\"h2\" orig=\"知ラ\" mark=\"二\"/>其ノ人ヲ<ocx:ins henID=\"h2\" mark=\"一\">知ラ</ocx:ins><ocx:ins henID=\"h1\">不</ocx:ins>",
+    "text": "其ノ人ヲ知ラ不"
+  },
+  {
+    "name": "返り点を送り仮名の前に書く",
+    "src": "知㆓ラ其ノ人ヲ㆒",
+    "want": "<ocx:del henID=\"h1\" orig=\"知ラ\" mark=\"二\"/>其ノ人ヲ<ocx:ins henID=\"h1\" mark=\"一\">知ラ</ocx:ins>",
+    "text": "其ノ人ヲ知ラ"
+  },
+  {
+    "name": "再読文字",
+    "src": "未ダ㆑知ラ(ズ)",
+    "want": "未ダ<ocx:del henID=\"h1\" orig=\"\" mark=\"レ\"/>知ラ<ocx:ins henID=\"h1\">ズ</ocx:ins>",
+    "text": "未ダ知ラズ"
+  },
+  {
+    "name": "再読文字（読みの指定なし）",
+    "src": "未㆑知",
+    "want": "未<ocx:del henID=\"h1\" orig=\"\" mark=\"レ\"/>知<ocx:ins henID=\"h1\">ズ</ocx:ins>",
+    "text": "未知ズ"
+  },
+  {
+    "name": "補読",
+    "src": "使㆓人(ヲシテ)往㆒",
+    "want": "<ocx:del henID=\"h1\" orig=\"使\" mark=\"二\"/>人<ocx:ins>ヲシテ</ocx:ins>往<ocx:ins henID=\"h1\" mark=\"一\">使</ocx:ins>",
+    "text": "人ヲシテ往使"
+  },
+  {
+    "name": "置き字",
+    "src": "学[而]時習㆑之",
+    "want": "学<ocx:del orig=\"而\"/>時<ocx:del henID=\"h1\" orig=\"習\" mark=\"レ\"/>之<ocx:ins henID=\"h1\">習</ocx:ins>",
+    "text": "学時之習"
+  },
+  {
+    "name": "竪点",
+    "src": "所㆐以㆑然",
+    "want": "<ocx:del henID=\"h1\" orig=\"所以\" mark=\"レ\"/>然<ocx:ins henID=\"h1\">所以</ocx:ins>",
+    "text": "然所以"
+  },
+  {
+    "name": "全角の括弧",
+    "src": "不㆑猒（ズ）［而］",
+    "want": "<ocx:del henID=\"h1\" orig=\"不\" mark=\"レ\"/>猒<ocx:ins henID=\"h1\">ズ</ocx:ins><ocx:del orig=\"而\"/>",
+    "text": "猒ズ"
+  },
+  {
+    "name": "返り点のない文",
+    "src": "子曰、學而時習之。",
+    "want": "子曰、學而時習之。",
+    "text": "子曰、學而時習之。"
+  },
+  {
+    "name": "XML の特殊文字",
+    "src": "不㆑知(<&>)",
+    "want": "<ocx:del henID=\"h1\" orig=\"不\" mark=\"レ\"/>知<ocx:ins henID=\"h1\">&lt;&amp;&gt;</ocx:ins>",
+    "text": "知<&>"
+  }
+];
+
+const OPTION_CASES = [
+  {
+    "name": "mark を記録しない",
+    "src": "不㆑猒(ズ)",
+    "opts": {
+      "mark": false
+    },
+    "want": "<ocx:del henID=\"h1\" orig=\"不\"/>猒<ocx:ins henID=\"h1\">ズ</ocx:ins>"
+  },
+  {
+    "name": "接頭辞なし",
+    "src": "不㆑猒(ズ)",
+    "opts": {
+      "prefix": ""
+    },
+    "want": "<del henID=\"h1\" orig=\"不\" mark=\"レ\"/>猒<ins henID=\"h1\">ズ</ins>"
+  },
+  {
+    "name": "再読文字を判定しない",
+    "src": "未㆑知(ズ)",
+    "opts": {
+      "saidoku": false
+    },
+    "want": "<ocx:del henID=\"h1\" orig=\"未\" mark=\"レ\"/>知<ocx:ins henID=\"h1\">ズ</ocx:ins>"
+  },
+  {
+    "name": "henID の指定",
+    "src": "不㆑猒",
+    "opts": {
+      "idPrefix": "k",
+      "idStart": 30
+    },
+    "want": "<ocx:del henID=\"k30\" orig=\"不\" mark=\"レ\"/>猒<ocx:ins henID=\"k30\">不</ocx:ins>"
+  },
+  {
+    "name": "文境界",
+    "src": "不㆑知。「不㆑猒。」",
+    "opts": {
+      "eos": true
+    },
+    "want": "<ocx:del henID=\"h1\" orig=\"不\" mark=\"レ\"/>知<ocx:ins henID=\"h1\">不</ocx:ins>。<ocx:eos/>「<ocx:del henID=\"h2\" orig=\"不\" mark=\"レ\"/>猒<ocx:ins henID=\"h2\">不</ocx:ins>。」<ocx:eos/>"
+  }
+];
+
+// 警告が出て、返り点の対応が取れない字は原文の位置のままになる
+const WARN_CASES = [
+  {
+    "name": "返る先のないレ点",
+    "src": "知不㆑",
+    "want": "知不"
+  },
+  {
+    "name": "対応のない一点",
+    "src": "知㆒其人",
+    "want": "知其人"
+  },
+  {
+    "name": "対応のない二点",
+    "src": "知㆓其人",
+    "want": "知其人"
+  },
+  {
+    "name": "漢字に付かない返り点",
+    "src": "㆑知",
+    "want": "知"
+  },
+  {
+    "name": "閉じていない括弧",
+    "src": "知(ズ",
+    "want": "知(ズ"
+  }
+];
+
+let n = 0;
+for (const c of CASES) {
+  const r = k.convert(c.src);
+  assert.strictEqual(r.xml, c.want, c.name);
+  assert.strictEqual(k.analysisText(r.xml), c.text, c.name + '（解析用テキスト）');
+  assert.strictEqual(k.restore(r.xml), original(c.src), c.name + '（原文の復元）');
+  if (c.name !== '再読文字（読みの指定なし）') assert.deepStrictEqual(r.warnings, [], c.name + '（警告なし）');
+  n++;
+}
+for (const c of OPTION_CASES) {
+  assert.strictEqual(k.convert(c.src, c.opts).xml, c.want, c.name);
+  n++;
+}
+for (const c of WARN_CASES) {
+  const r = k.convert(c.src);
+  assert.strictEqual(r.xml, c.want, c.name);
+  assert.ok(r.warnings.length > 0, c.name + '（警告あり）');
+  n++;
+}
+
+// 複数行: henID は通し番号、警告には行番号が付く
+{
+  const r = k.convert('不㆑猒\n知不㆑\n不㆑知');
+  assert.strictEqual(r.xml.split('\n')[2], '<ocx:del henID="h2" orig="不" mark="レ"/>知<ocx:ins henID="h2">不</ocx:ins>');
+  assert.strictEqual(r.warnings.length, 1);
+  assert.strictEqual(r.warnings[0].line, 2);
+  n++;
+}
+// doc で囲む: 「。」と行末に eos が入る
+{
+  const r = k.convert('不㆑知。不㆑猒\n', { doc: { textID: 'T"1', corpusName: 'C' } });
+  assert.strictEqual(r.xml,
+    '<ocx:doc textID="T&quot;1" corpusName="C" version="0.7" xmlns:ocx="https://openchj.github.io/ns/ocx">\n' +
+    '<ocx:del henID="h1" orig="不" mark="レ"/>知<ocx:ins henID="h1">不</ocx:ins>。<ocx:eos/>' +
+    '<ocx:del henID="h2" orig="不" mark="レ"/>猒<ocx:ins henID="h2">不</ocx:ins><ocx:eos/>\n</ocx:doc>\n');
+  assert.strictEqual(k.analysisText(r.xml).trim(), '知不。\n猒不');
+  n++;
+}
+// BMP 外の漢字（サロゲートペア）も 1 字として扱う
+{
+  const r = k.convert('不㆑\u{20BB7}');
+  assert.strictEqual(r.xml, '<ocx:del henID="h1" orig="不" mark="レ"/>\u{20BB7}<ocx:ins henID="h1">不</ocx:ins>');
+  n++;
+}
+console.log('ok: ' + n + ' 件');
