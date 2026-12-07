@@ -5,7 +5,7 @@ const k = require('../assets/js/kunten2ocx.js');
 
 // 入力から返り点・補った文字・括弧を取り除いた原文
 function original(src) {
-  return Array.from(src.replace(/[(（][^)）]*[)）]/g, '').replace(/[{｛][^}｝]*[}｝]/g, '').replace(/[\[［\]］]/g, ''))
+  return Array.from(src.replace(/[(（][^)）]*[)）]/g, '').replace(/[{｛][^}｝]*[}｝]/g, '').replace(/[\[［\]］_＿]/g, ''))
     .filter((c) => !(c in k.MARK_NAME) && c !== k.TATE).join('');
 }
 
@@ -323,5 +323,30 @@ for (const [src, text, orig] of [
   assert.strictEqual(r.xml, '、{ズ}知');
   assert.strictEqual(r.warnings.length, 1);
   n += 3;
+}
+// _ は、返って読む字を入れる位置
+for (const [src, want, orig] of [
+  ['可{ベ}㆑死_シ', '<ocx:del henID="h1" orig="可" mark="レ"/>死<ocx:ins henID="h1">ベ</ocx:ins>シ', '可死シ'],
+  ['可{ベ}㆑死＿シ', '<ocx:del henID="h1" orig="可" mark="レ"/>死<ocx:ins henID="h1">ベ</ocx:ins>シ', '可死シ'],
+  ['不{ザ}㆑可{ベカラ}㆑知_ル', '<ocx:del henID="h1" orig="不" mark="レ"/><ocx:del henID="h2" orig="可" mark="レ"/>知' +
+    '<ocx:ins henID="h2">ベカラ</ocx:ins><ocx:ins henID="h1">ザ</ocx:ins>ル', '不可知ル'],
+  ['不{ザ}㆑可{ベカラ}_(ル)㆑知', '<ocx:del henID="h1" orig="不" mark="レ"/><ocx:del henID="h2" orig="可" mark="レ"/>知' +
+    '<ocx:ins henID="h2">ベカラ</ocx:ins><ocx:ins henID="h1">ザ</ocx:ins><ocx:ins>ル</ocx:ins>', '不可知'],
+  ['不{ズ}㆓知(ラ)_ト㆒', '<ocx:del henID="h1" orig="不" mark="二"/>知<ocx:ins>ラ</ocx:ins>' +
+    '<ocx:ins henID="h1" mark="一">ズ</ocx:ins>ト', '不知ト'],
+]) {
+  const r = k.convert(src);
+  assert.strictEqual(r.xml, want, src);
+  assert.strictEqual(k.restore(r.xml), orig, src + '（原文の復元）');
+  assert.deepStrictEqual(r.warnings, [], src + '（警告なし）');
+  n++;
+}
+{
+  // 返って読む字のない _ は取り除いて警告する。漢字に付かない _ は本文に残す
+  const r = k.convert('知_ル');
+  assert.strictEqual(r.xml, '知ル');
+  assert.strictEqual(r.warnings.length, 1);
+  assert.strictEqual(k.convert('a_b').xml, 'a_b');
+  n += 2;
 }
 console.log('ok: ' + n + ' 件');

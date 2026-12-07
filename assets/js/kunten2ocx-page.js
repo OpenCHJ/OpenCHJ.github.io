@@ -6,7 +6,7 @@
   var input = $('k2o-in'), output = $('k2o-out');
   if (!k || !input || !output) return;
 
-  var SAMPLE = '「我垢穢ヲ不{ズ}㆑猒」ト云テ\n不㆑知㆓其人㆒\n未ダ{ズ}㆑知ラ\n使㆓人(ヲシテ)往㆒\n學(て)[而]時(に)習(ふ)㆑之(を)，不{ず}㆓亦(た)說(しから)㆒乎。';
+  var SAMPLE = '「我垢穢ヲ不{ズ}㆑猒」ト云テ\n可{ベ}㆑死_シ\n不㆑知㆓其人㆒\n未ダ{ズ}㆑知ラ\n使㆓人(ヲシテ)往㆒\n學(て)[而]時(に)習(ふ)㆑之(を)，不{ず}㆓亦(た)說(しから)㆒乎。';
 
   // 返り点などを入力するボタン
   var keys = $('k2o-keys');
@@ -27,6 +27,7 @@
   addKey('( )', '()', '補読の括弧を入力', true);
   addKey('{ }', '{}', '読み替えの括弧を入力', true);
   addKey('[ ]', '[]', '置き字の括弧を入力', true);
+  addKey('_', '_', '返って読む字を入れる位置を入力', true);
   var sample = document.createElement('button');
   sample.type = 'button';
   sample.className = 'k2o-word';
