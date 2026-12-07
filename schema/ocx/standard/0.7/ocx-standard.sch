@@ -159,4 +159,14 @@
     </sch:rule>
   </sch:pattern>
 
+  <!-- 12.1 返り点の組み合わせ -->
+  <sch:pattern id="hendoku-mark">
+    <sch:rule context="ocx:hen[@mark]">
+      <sch:let name="o" value="ancestor::ocx:doc[1]//ocx:henOrig[@henID = current()/@henID][@mark][1]/@mark"/>
+      <sch:assert test="not($o) or (@mark = '一' and $o = '二') or (@mark = '上' and ($o = '中' or $o = '下')) or (@mark = '甲' and $o = '乙') or (@mark = '天' and $o = '地')">
+        対になる ocx:henOrig と ocx:hen の @mark の組み合わせが正しくありません（二と一、中・下と上、乙と甲、地と天。12.1）。
+      </sch:assert>
+    </sch:rule>
+  </sch:pattern>
+
 </sch:schema>

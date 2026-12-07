@@ -21,7 +21,8 @@
   - ocx:r has at least one of @rt and @lrt (spec 8.1)
   - ocx:corr does not have both empty content and empty @orig (spec 11.1)
   - ocx:henOrig and ocx:hen are paired one-to-one by @henID, ocx:henOrig
-    comes first, ocx:hen is not empty and not nested (spec 12.1)
+    comes first, ocx:hen is not empty and not nested, and the two @mark values
+    of a pair agree (spec 12.1)
   - ocx:hen contains only characters that are not in the original (spec 12.1;
     cannot be checked mechanically)
   - OCX elements carry the ocx: prefix (spec 3.2)
@@ -207,7 +208,7 @@
     <xs:complexType>
       <xs:attribute name="henID" type="ocx:nonEmptyString" use="required"/>
       <xs:attribute name="orig" type="ocx:nonEmptyString" use="required"/>
-      <xs:attribute name="mark" type="ocx:markType"/>
+      <xs:attribute name="mark" type="ocx:henOrigMarkType"/>
     </xs:complexType>
   </xs:element>
 
@@ -218,11 +219,12 @@
         <xs:group ref="ocx:tei"/>
       </xs:choice>
       <xs:attribute name="henID" type="ocx:nonEmptyString" use="required"/>
+      <xs:attribute name="mark" type="ocx:henMarkType"/>
     </xs:complexType>
   </xs:element>
 
   <!-- Kaeriten on the character that is read later (spec 12.1) -->
-  <xs:simpleType name="markType">
+  <xs:simpleType name="henOrigMarkType">
     <xs:restriction base="xs:string">
       <xs:enumeration value="レ"/>
       <xs:enumeration value="二"/>
@@ -239,6 +241,16 @@
       <xs:enumeration value="上レ"/>
       <xs:enumeration value="甲レ"/>
       <xs:enumeration value="天レ"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Kaeriten on the character from which the reading returns (spec 12.1) -->
+  <xs:simpleType name="henMarkType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="一"/>
+      <xs:enumeration value="上"/>
+      <xs:enumeration value="甲"/>
+      <xs:enumeration value="天"/>
     </xs:restriction>
   </xs:simpleType>
 
