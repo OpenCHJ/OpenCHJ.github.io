@@ -59,6 +59,7 @@
   var OPEN_SUPP = '(（', CLOSE_SUPP = ')）';
   var OPEN_OKI = '[［', CLOSE_OKI = ']］';
   var OPEN_YOMI = '{｛', CLOSE_YOMI = '}｝';
+  var HERE = '_＿'; // 返って読む字を入れる位置
 
   function has(obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); }
 
@@ -85,7 +86,8 @@
   // 漢字 1 字（竪点でつないだ場合は複数字）と、それに付く送り仮名・返り点・( )・{ }
   function Unit(base) {
     this.base = base;
-    this.tail = [];        // [{k: 'k', t: 送り仮名} | {k: 'p', t: ( ) の中身（補読）}] を書かれた順に
+    // [{k: 'k', t: 送り仮名} | {k: 'p', t: ( ) の中身（補読）} | {k: 'm'}（_ の位置）] を書かれた順に
+    this.tail = [];
     this.yomi = null;      // { } で指定された読み（この字を読み替える仮名）
     this.marks = [];       // 返り点（名前に直したもの）
     this.alt = '';         // 代用表記で書かれた返り点（書かれたままの文字）
@@ -151,6 +153,13 @@
           var body = group(CLOSE_SUPP);
           if (body === null) break;
           if (body) u.tail.push({ k: 'p', t: body });
+        } else if (HERE.indexOf(c) >= 0) {
+          if (u.tail.some(function (x) { return x.k === 'm'; })) {
+            warn('「' + base + '」に _ が複数あります。最初のものを使います');
+          } else {
+            u.tail.push({ k: 'm' });
+          }
+          i++;
         } else if (OPEN_YOMI.indexOf(c) >= 0) {
           var yomi = group(CLOSE_YOMI);
           if (yomi === null) break;
@@ -261,15 +270,6 @@
 
   // ---- 出力 ---------------------------------------------------------------
 
-  function flatten(x) { // x を読んだあとに返って読む字を、読む順に並べる
-    var r = [];
-    x.children.forEach(function (c) {
-      r.push(c);
-      r = r.concat(flatten(c));
-    });
-    return r;
-  }
-
   function Writer(o, warn) {
     this.p = o.prefix;
     this.withMark = o.mark;
@@ -291,34 +291,57 @@
     if (mark && this.withMark) a += ' mark=' + quoteAttr(mark);
     return '<' + this.p + 'ins' + a + '>' + escapeText(text) + '</' + this.p + 'ins>';
   };
-  Writer.prototype.supp = function (u) { // ( ) で書かれた補読
+  Writer.prototype.supp = function (tail) { // ( ) で書かれた補読
     var self = this;
-    return u.tail.filter(function (x) { return x.k === 'p'; }).map(function (x) { return self.ins(x.t); }).join('');
+    return tail.filter(function (x) { return x.k === 'p'; }).map(function (x) { return self.ins(x.t); }).join('');
+  };
+  Writer.prototype.kids = function (u) { // u を読んだ直後に返って読む字
+    var self = this;
+    return u.children.map(function (c) { return self.landed(c); }).join('');
+  };
+  Writer.prototype.noKids = function (u) {
+    this.warn('「' + u.base + '」の _ の位置に入る、返って読む字がありません');
   };
   Writer.prototype.landed = function (c) { // 返って読む字 c を、読む位置に書く
-    var text;
+    var self = this, text;
     if (c.saidoku) {
       text = c.yomi;
       if (text === null) {
         text = SAIDOKU[c.base];
         this.warn('再読文字「' + c.base + '」の二度目の読みが { } で指定されていません。既定の「' + text + '」を使います');
       }
-      return this.ins(text, c.henId, c.insMark);
+      return this.ins(text, c.henId, c.insMark) + this.kids(c);
     }
-    text = (c.yomi !== null ? c.yomi : c.base) + c.okuri();
-    return this.ins(text, c.henId, c.insMark) + this.supp(c);
+    // _ があれば、その位置に c の次に返って読む字を入れる
+    var m = c.tail.findIndex(function (x) { return x.k === 'm'; });
+    var before = m < 0 ? c.tail : c.tail.slice(0, m), after = m < 0 ? [] : c.tail.slice(m + 1);
+    if (m >= 0 && !c.children.length) this.noKids(c);
+    text = (c.yomi !== null ? c.yomi : c.base) +
+      before.filter(function (x) { return x.k === 'k'; }).map(function (x) { return x.t; }).join('');
+    return this.ins(text, c.henId, c.insMark) + this.supp(before) + this.kids(c) +
+      after.map(function (x) { return self.ins(x.t); }).join('');
   };
   Writer.prototype.unit = function (u) {
     var self = this;
     if (u.deferred) { // 原文での位置
-      if (u.saidoku) return escapeText(u.orig()) + this.del('', u.henId, u.delMark) + this.supp(u);
+      if (u.saidoku) return escapeText(u.orig()) + this.del('', u.henId, u.delMark) + this.supp(u.tail);
       return this.del(u.orig(), u.henId, u.delMark);
     }
     // { } の付いた、返らない字: その場で読み替える
     var out = u.yomi !== null ? this.del(u.base, u.henId) + this.ins(u.yomi, u.henId) : escapeText(u.base);
-    u.tail.forEach(function (x) { out += x.k === 'k' ? escapeText(x.t) : self.ins(x.t); });
-    return out + flatten(u).map(function (c) { return self.landed(c); }).join('') +
-      (u.failed ? escapeText(u.alt) : '');
+    var placed = false;
+    u.tail.forEach(function (x) {
+      if (x.k === 'k') {
+        out += escapeText(x.t);
+      } else if (x.k === 'p') {
+        out += self.ins(x.t);
+      } else { // _ の位置に、返って読む字を入れる
+        if (!u.children.length) self.noKids(u);
+        out += self.kids(u);
+        placed = true;
+      }
+    });
+    return out + (placed ? '' : this.kids(u)) + (u.failed ? escapeText(u.alt) : '');
   };
 
   // 「。」（直後の閉じ括弧を含む）のあとに文境界を入れる

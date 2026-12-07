@@ -5,7 +5,7 @@ const k = require('../assets/js/kunten2ocx.js');
 
 // 入力から返り点・補った文字・括弧を取り除いた原文
 function original(src) {
-  return Array.from(src.replace(/[(（][^)）]*[)）]/g, '').replace(/[{｛][^}｝]*[}｝]/g, '').replace(/[\[［\]］]/g, ''))
+  return Array.from(src.replace(/[(（][^)）]*[)）]/g, '').replace(/[{｛][^}｝]*[}｝]/g, '').replace(/[\[［\]］_＿]/g, ''))
     .filter((c) => !(c in k.MARK_NAME) && c !== k.TATE).join('');
 }
 
@@ -323,5 +323,46 @@ for (const [src, text, orig] of [
   assert.strictEqual(r.xml, '、{ズ}知');
   assert.strictEqual(r.warnings.length, 1);
   n += 3;
+}
+// _ は、返って読む字を入れる位置
+for (const [src, want, orig] of [
+  ['可{ベ}㆑死_シ', '<ocx:del henID="h1" orig="可" mark="レ"/>死<ocx:ins henID="h1">ベ</ocx:ins>シ', '可死シ'],
+  ['可{ベ}㆑死＿シ', '<ocx:del henID="h1" orig="可" mark="レ"/>死<ocx:ins henID="h1">ベ</ocx:ins>シ', '可死シ'],
+  ['不{ザ}㆑可{ベカラ}㆑知_ル', '<ocx:del henID="h1" orig="不" mark="レ"/><ocx:del henID="h2" orig="可" mark="レ"/>知' +
+    '<ocx:ins henID="h2">ベカラ</ocx:ins><ocx:ins henID="h1">ザ</ocx:ins>ル', '不可知ル'],
+  ['不{ザ}㆑可{ベカラ}_(ル)㆑知', '<ocx:del henID="h1" orig="不" mark="レ"/><ocx:del henID="h2" orig="可" mark="レ"/>知' +
+    '<ocx:ins henID="h2">ベカラ</ocx:ins><ocx:ins henID="h1">ザ</ocx:ins><ocx:ins>ル</ocx:ins>', '不可知'],
+  ['不{ズ}㆓知(ラ)_ト㆒', '<ocx:del henID="h1" orig="不" mark="二"/>知<ocx:ins>ラ</ocx:ins>' +
+    '<ocx:ins henID="h1" mark="一">ズ</ocx:ins>ト', '不知ト'],
+]) {
+  const r = k.convert(src);
+  assert.strictEqual(r.xml, want, src);
+  assert.strictEqual(k.restore(r.xml), orig, src + '（原文の復元）');
+  assert.deepStrictEqual(r.warnings, [], src + '（警告なし）');
+  n++;
+}
+{
+  // 返って読む字のない _ は取り除いて警告する。漢字に付かない _ は本文に残す
+  const r = k.convert('知_ル');
+  assert.strictEqual(r.xml, '知ル');
+  assert.strictEqual(r.warnings.length, 1);
+  assert.strictEqual(k.convert('a_b').xml, 'a_b');
+  n += 2;
+}
+// ツールのページに載せている変換例（漢文用記号と代用表記で同じ出力になる）
+{
+  const want = '學<ocx:ins>びて</ocx:ins><ocx:del orig="而"/>時<ocx:ins>に</ocx:ins><ocx:del henID="h1" orig="習" mark="レ"/>之<ocx:ins>を</ocx:ins><ocx:ins henID="h1">習</ocx:ins><ocx:ins>ふ</ocx:ins>，<ocx:del henID="h2" orig="不" mark="二"/>亦<ocx:ins>た</ocx:ins>說<ocx:ins>しから</ocx:ins><ocx:ins henID="h2" mark="一">ず</ocx:ins>乎。<ocx:del henID="h3" orig="有" mark="レ"/>朋<ocx:ins henID="h3">有</ocx:ins><ocx:ins>り</ocx:ins><ocx:del henID="h4" orig="自" mark="二"/>遠方<ocx:ins henID="h4" mark="一">自</ocx:ins><ocx:ins>り</ocx:ins>來<ocx:ins>たる</ocx:ins>，<ocx:del henID="h5" orig="不" mark="二"/>亦<ocx:ins>た</ocx:ins>樂<ocx:ins>しから</ocx:ins><ocx:ins henID="h5" mark="一">ず</ocx:ins>乎。人<ocx:del henID="h6" orig="不" mark="レ"/>知<ocx:ins>ら</ocx:ins><ocx:ins henID="h6">ずして</ocx:ins><ocx:del orig="而"/><ocx:del henID="h7" orig="不" mark="レ"/>慍<ocx:ins henID="h7">ず</ocx:ins>，<ocx:del henID="h8" orig="不" mark="二"/>亦君子<ocx:ins>なら</ocx:ins><ocx:ins henID="h8" mark="一">ず</ocx:ins>乎。';
+  for (const src of [
+    '學(びて)[而]時(に)習(ふ)㆑之(を)，不{ず}㆓亦(た)說(しから)㆒乎。有(り)㆑朋自(り)㆓遠方㆒來(たる)，不{ず}㆓亦(た)樂(しから)㆒乎。人不{ずして}㆑知(ら)[而]不{ず}㆑慍，不{ず}㆓亦君子㆒(なら)乎。',
+    '學(びて)[而]時(に)習(ふ)ﾚ之(を)，不{ず}2亦(た)說(しから)1乎。有(り)ﾚ朋自(り)2遠方1來(たる)，不{ず}2亦(た)樂(しから)1乎。人不{ずして}ﾚ知(ら)[而]不{ず}ﾚ慍，不{ず}2亦君子1(なら)乎。',
+  ]) {
+    const r = k.convert(src);
+    assert.strictEqual(r.xml, want, 'ページの変換例');
+    assert.deepStrictEqual(r.warnings, [], 'ページの変換例（警告なし）');
+    assert.strictEqual(k.analysisText(r.xml),
+      '學びて時に之を習ふ，亦た說しからず乎。朋有り遠方自り來たる，亦た樂しからず乎。人知らずして慍ず，亦君子ならず乎。');
+    assert.strictEqual(k.restore(r.xml), '學而時習之，不亦說乎。有朋自遠方來，不亦樂乎。人不知而不慍，不亦君子乎。');
+    n++;
+  }
 }
 console.log('ok: ' + n + ' 件');
