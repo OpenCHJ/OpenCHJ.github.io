@@ -3,3 +3,4 @@ description: オープンCHJプロジェクト
 theme: jekyll-theme-cayman
 exclude:
   - tests
+  - tools
