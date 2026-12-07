@@ -326,8 +326,8 @@ OCX Standard の文書にすると、次のようになります。
 
 - [ ] ファイルの文字コードは UTF-8
 - [ ] XML として整形式である（`xmllint --noout ファイル名` などで確認）
-- [ ] XSD による検証を通る（`xmllint --noout --schema ocx-standard.xsd ファイル名` などで確認。XSD は <https://openchj.github.io/schema/ocx/standard/0.6/ocx-standard.xsd>）
-- [ ] Schematron（<https://openchj.github.io/schema/ocx/standard/0.6/ocx-standard.sch>）による検証を通る（手順は仕様書 [付録 B.1](ocx-standard.md#b1-スキーマ)）
+- [ ] XSD による検証を通る（`xmllint --noout --schema ocx-standard.xsd ファイル名` などで確認。XSD は <https://openchj.github.io/schema/ocx/standard/0.7/ocx-standard.xsd>）
+- [ ] Schematron（<https://openchj.github.io/schema/ocx/standard/0.7/ocx-standard.sch>）による検証を通る（手順は仕様書 [付録 B.1](ocx-standard.md#b1-スキーマ)）
 - [ ] 全体が `ocx:doc` で囲まれ、`textID` と `corpusName` がある
 - [ ] OCX 要素は、すべてに `ocx:` が付いているか、すべて省略して `xmlns="https://openchj.github.io/ns/ocx"` を宣言している
 - [ ] すべての文の終わりに `<ocx:eos/>` がある
@@ -372,7 +372,7 @@ TEI の要素を足すときは、次の点に注意します。
 - **`ocx:` を省略できなくなります。** 接頭辞を省略して書いていた場合は、すべての OCX 要素に `ocx:` を付けます。
 - **TEI の要素の中の文字も解析されます。** 見出し（`tei:head`）なども本文として解析されます。解析したくない情報は、属性値か `ocx:comment` に書きます。
 - **使わない TEI 要素があります。** `tei:note`（注記は `ocx:comment`）、`tei:ruby`（ルビは `ocx:r`）、`tei:choice` などです（仕様書 [5.2](ocx-standard.md#52-使用しない-tei-要素と制約)）。
-- **検証には TEI 用の XSD を使います。** `ocx-standard.xsd` の代わりに [ocx-standard-tei.xsd](https://openchj.github.io/schema/ocx/standard/0.6/ocx-standard-tei.xsd) を使います。Schematron は同じものを使えます。
+- **検証には TEI 用の XSD を使います。** `ocx-standard.xsd` の代わりに [ocx-standard-tei.xsd](https://openchj.github.io/schema/ocx/standard/0.7/ocx-standard-tei.xsd) を使います。Schematron は同じものを使えます。
 
 **書誌情報**（題名・著者・底本・ライセンスなど）を記録したい場合は、次のいずれかにします。
 

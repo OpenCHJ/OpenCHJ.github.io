@@ -52,7 +52,6 @@
 ## OpenCHJ XML（OCX）文書定義の更新履歴
 
 ### 2026.12
-- [OCX Standard](ocx-standard.md) を v0.63β に更新。返読を表す `ocx:hendokuOrig` と `ocx:hendoku` を追加（[12章](ocx-standard.md#12-返読hendoku)）。これに伴い 12 章以降の章番号を繰り下げ、XSD・Schematron・作り方ページを更新
 - OCX Standard: `ocx:skip` の `pos` に制限語彙にない値がある場合、警告を出して指定値をそのまま品詞として出力するよう変更（[15.1](ocx-standard.md#151-解析用テキスト)）。`pos` の値ごとに出力する品詞を明記（[14.2](ocx-standard.md#142-ocxskip解析対象外範囲)）
 - OCX Standard: `ocx:proc` の中の `ocx:skip` で、`tokenize="space"` の区切りの判定に外側の辞書を用いることを明記（[14.2](ocx-standard.md#142-ocxskip解析対象外範囲)）
 - OCX Standard: `ocx:skip tokenize="space"` の区切り文字（全角スペース・句読点・括弧）とその扱いを、解析ツールの動作に合わせて改訂（[14.2](ocx-standard.md#142-ocxskip解析対象外範囲)）

@@ -1,8 +1,8 @@
-# OCX Standard v0.63β
+# OCX Standard v0.7β
 
 最終更新日: 2026-12-07 小木曽
 
-v0.5 からの主な変更点は [付録 D](#付録-d-v05-からの変更点) にまとめています。旧版は [OCX Standard v0.5](ocx-standard_v05.md) を参照してください。
+v0.6 からの変更点は [付録 E](#付録-e-v06-からの変更点)、v0.5 からの主な変更点は [付録 D](#付録-d-v05-からの変更点) にまとめています。旧版は [OCX Standard v0.62β](ocx-standard_v06.md)、[OCX Standard v0.5](ocx-standard_v05.md) を参照してください。
 
 ## 目次
 - [1. 目的と位置づけ](#1-目的と位置づけ)
@@ -26,6 +26,7 @@ v0.5 からの主な変更点は [付録 D](#付録-d-v05-からの変更点) �
 - [付録 B: 実装者向けメモ](#付録-b-実装者向けメモ)
 - [付録 C: TEI ガイドラインとの対応と相違点](#付録-c-tei-ガイドラインとの対応と相違点)
 - [付録 D: v0.5 からの変更点](#付録-d-v05-からの変更点)
+- [付録 E: v0.6 からの変更点](#付録-e-v06-からの変更点)
 
 ---
 
@@ -133,7 +134,7 @@ xmlns:tei="http://www.tei-c.org/ns/1.0"
 |---|---|---|
 | `textID` | ○ | テキスト識別子 |
 | `corpusName` | ○ | コーパス名 |
-| `version` | 任意 | 文書が従う OCX Standard の版（例: `0.63`） |
+| `version` | 任意 | 文書が従う OCX Standard の版（例: `0.7`） |
 
 ### 4.2 解析対象範囲
 
@@ -778,11 +779,11 @@ OCX Standard 準拠と主張する文書は、少なくとも次を満たす必�
 
 | ファイル | 対象 |
 |---|---|
-| [ocx-standard.xsd](https://openchj.github.io/schema/ocx/standard/0.6/ocx-standard.xsd) | OCX の要素だけで書く文書（接頭辞の有無は問わない） |
-| [ocx-standard-tei.xsd](https://openchj.github.io/schema/ocx/standard/0.6/ocx-standard-tei.xsd) | TEI や XHTML の要素と組み合わせる文書 |
-| [ocx-standard.sch](https://openchj.github.io/schema/ocx/standard/0.6/ocx-standard.sch) | 上のどちらの文書にも使う Schematron |
+| [ocx-standard.xsd](https://openchj.github.io/schema/ocx/standard/0.7/ocx-standard.xsd) | OCX の要素だけで書く文書（接頭辞の有無は問わない） |
+| [ocx-standard-tei.xsd](https://openchj.github.io/schema/ocx/standard/0.7/ocx-standard-tei.xsd) | TEI や XHTML の要素と組み合わせる文書 |
+| [ocx-standard.sch](https://openchj.github.io/schema/ocx/standard/0.7/ocx-standard.sch) | 上のどちらの文書にも使う Schematron |
 
-スキーマの置き場所（URL）は、小数点第1位までのバージョンごとに分けています。小数点第2位以下のバージョンアップ（例: v0.6β → v0.63β）では置き場所を変えず、同じ URL のファイルを更新します。v0.63β のスキーマも `schema/ocx/standard/0.6/` に置いています。
+スキーマの置き場所（URL）は、小数点第1位までのバージョンごとに分けています。小数点第2位以下のバージョンアップ（例: v0.6β → v0.62β）では置き場所を変えず、同じ URL のファイルを更新します。v0.7β のスキーマは `schema/ocx/standard/0.7/` に、v0.6 系（v0.62β まで）のスキーマは `schema/ocx/standard/0.6/` に置いています。
 
 `ocx-standard-tei.xsd` は、TEI 要素を閉じたサブセットとして限定しない方針（[5章](#5-tei-語彙の利用)）に合わせ、TEI 要素を緩やかに（`processContents="lax"`）許容します。TEI 要素自体の構造は検証しませんが、TEI 要素の中にある OCX 要素は検証します。
 
@@ -896,7 +897,6 @@ OCX 文書の `tei:*` 部分を TEI のスキーマで検証する場合は、OD
 ### D.1 新しい要素・規則
 
 - **`ocx:corr`**（誤字・脱字・衍字の修正）と **`ocx:vMark`**（濁点の補い）を追加しました（[11章](#11-誤字脱字衍字corr)、[10章](#10-濁点付与vmark)）。
-- **`ocx:hendokuOrig`** と **`ocx:hendoku`**（返読）を追加しました（v0.63β、[12章](#12-返読hendoku)）。漢文訓読体などの返読箇所を、本文は読む順で書き、原文での位置と字を属性に残して表します。これに伴い、12 章以降の章番号を一つずつ繰り下げました。
 - **接頭辞の省略**: OCX の要素だけで書く文書では、`ocx:` 接頭辞を省略できるようにしました（[3.3](#33-接頭辞の省略ocx-の要素だけで書く文書)）。これにより、OCX mini 準拠文書はそのまま OCX Standard 準拠文書になります（[1.1](#11-ocx-mini-との関係)）。
 - **解析対象範囲**: 解析対象は `ocx:doc` の内部のみであり、ヘッダーは `ocx:doc` の外に置くことを明記しました（[4.2](#42-解析対象範囲)）。
 - **`ocx:r`**: 左側のふりがなを表す `@lrt` を追加しました。`@rt` と `@lrt` の少なくとも一方が必要です（[8.1](#81-ocxr)）。
@@ -931,7 +931,36 @@ OCX 文書の `tei:*` 部分を TEI のスキーマで検証する場合は、OD
 
 ### D.4 構成・表記
 
-- 章の順序を、構造（文境界・割書）→ 原表記を保持する要素（ルビ・踊り字・濁点・誤字・返読）→ 除去される要素（注記）→ 解析制御、の順に見直しました。
+- 章の順序を、構造（文境界・割書）→ 原表記を保持する要素（ルビ・踊り字・濁点・誤字）→ 除去される要素（注記）→ 解析制御、の順に見直しました。
 - 制限語彙に付けていた版表記（「(v0.5)」など）を削除しました。
 - 適合性（[16章](#16-適合性conformance)）の条件を、上記の変更に合わせて追加・整理しました。
 - TEI を使わずに文書を作る手順を、別ページ [OCX Standard の作り方（OCX のタグだけで書く場合）](ocx-standard-guide.md) にまとめました。
+
+---
+
+## 付録 E: v0.6 からの変更点
+
+v0.6 系の最終版は [OCX Standard v0.62β](ocx-standard_v06.md) です。
+
+### E.1 新しい要素
+
+- **`ocx:hendokuOrig`** と **`ocx:hendoku`**（返読）を追加しました（[12章](#12-返読hendoku)）。漢文訓読体などの返読箇所を、本文は読む順（訓読順）で書き、原文での位置と字を属性に残して表します。
+- `ocx:hendokuOrig` と `ocx:hendoku` は、`ocx:r`・`ocx:warigaki`・`ocx:proc`・`ocx:skip` の中にも置けます。
+
+### E.2 章番号
+
+返読の章を 12 章として加えたため、v0.6 の 12 章以降の章番号が一つずつ繰り下がりました。
+
+| 章 | v0.6 | v0.7 |
+|---|---|---|
+| 返読 | なし | 12 |
+| 注記 | 12 | 13 |
+| 解析制御（`ocx:proc`, `ocx:skip`） | 13 | 14 |
+| 解析入力生成規則 | 14 | 15 |
+| 適合性 | 15 | 16 |
+| 互換性と拡張 | 16 | 17 |
+
+### E.3 スキーマ
+
+- v0.7 のスキーマを `schema/ocx/standard/0.7/` に置きました。返読の要素の定義と、対になっていることの検証（Schematron）を加えています（[付録 B.1](#b1-スキーマ)）。
+- v0.6 に準拠した文書は、そのまま v0.7 に準拠します。

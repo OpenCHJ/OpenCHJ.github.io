@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  OCX Standard v0.63β XML Schema for documents combined with TEI or XHTML (XSD 1.0)
+  OCX Standard v0.62β XML Schema for documents combined with TEI or XHTML (XSD 1.0)
   https://openchj.github.io/ocx-standard
 
   For documents that combine OCX elements with elements of other
@@ -20,10 +20,8 @@
   - ocx:wbr only inside ocx:warigaki (spec 7.3)
   - ocx:r has at least one of @rt and @lrt (spec 8.1)
   - ocx:corr does not have both empty content and empty @orig (spec 11.1)
-  - ocx:hendokuOrig and ocx:hendoku are paired one-to-one by @henID, ocx:hendokuOrig
-    comes first, ocx:hendoku is not empty and not nested (spec 12.1)
   - OCX elements carry the ocx: prefix (spec 3.2)
-  - sentence boundaries are marked with tei:s or ocx:eos (spec 16.1)
+  - sentence boundaries are marked with tei:s or ocx:eos (spec 15.1)
 -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
            targetNamespace="https://openchj.github.io/ns/ocx"
@@ -52,22 +50,11 @@
     </xs:choice>
   </xs:group>
 
-  <!-- Hendoku (spec 12): ocx:hendokuOrig marks the original position
-       of a character that is read later; ocx:hendoku holds the text at
-       the position where it is read -->
-  <xs:group name="hendokuLevel">
-    <xs:choice>
-      <xs:element ref="ocx:hendokuOrig"/>
-      <xs:element ref="ocx:hendoku"/>
-    </xs:choice>
-  </xs:group>
-
   <!-- Elements that may appear inside a sentence -->
   <xs:group name="phraseLevel">
     <xs:choice>
       <xs:element ref="ocx:r"/>
       <xs:group ref="ocx:charLevel"/>
-      <xs:group ref="ocx:hendokuLevel"/>
       <xs:element ref="ocx:comment"/>
       <xs:element ref="ocx:warigaki"/>
       <xs:group ref="ocx:tei"/>
@@ -114,7 +101,6 @@
         <xs:element ref="ocx:eos"/>
         <xs:element ref="ocx:r"/>
         <xs:group ref="ocx:charLevel"/>
-        <xs:group ref="ocx:hendokuLevel"/>
         <xs:element ref="ocx:comment"/>
         <xs:group ref="ocx:tei"/>
       </xs:choice>
@@ -132,7 +118,6 @@
     <xs:complexType mixed="true">
       <xs:choice minOccurs="0" maxOccurs="unbounded">
         <xs:group ref="ocx:charLevel"/>
-        <xs:group ref="ocx:hendokuLevel"/>
         <xs:group ref="ocx:tei"/>
       </xs:choice>
       <xs:attribute name="rt" type="xs:string"/>
@@ -196,37 +181,7 @@
   </xs:element>
 
   <!-- ============================================================
-       Hendoku (spec 12)
-       ocx:hendokuOrig: empty; @orig is the original character.
-       ocx:hendoku: content is the text read at this position.
-       The two are paired by @henID (checked by ocx-standard.sch).
-       ============================================================ -->
-  <xs:element name="hendokuOrig">
-    <xs:complexType>
-      <xs:attribute name="henID" type="ocx:nonEmptyString" use="required"/>
-      <xs:attribute name="orig" type="ocx:nonEmptyString" use="required"/>
-      <xs:attribute name="henType" type="xs:string"/>
-    </xs:complexType>
-  </xs:element>
-
-  <xs:element name="hendoku">
-    <xs:complexType mixed="true">
-      <xs:choice minOccurs="0" maxOccurs="unbounded">
-        <xs:group ref="ocx:charLevel"/>
-        <xs:group ref="ocx:tei"/>
-      </xs:choice>
-      <xs:attribute name="henID" type="ocx:nonEmptyString" use="required"/>
-    </xs:complexType>
-  </xs:element>
-
-  <xs:simpleType name="nonEmptyString">
-    <xs:restriction base="xs:string">
-      <xs:minLength value="1"/>
-    </xs:restriction>
-  </xs:simpleType>
-
-  <!-- ============================================================
-       Comment (spec 13): attribute only
+       Comment (spec 12): attribute only
        ============================================================ -->
   <xs:element name="comment">
     <xs:complexType>
@@ -235,7 +190,7 @@
   </xs:element>
 
   <!-- ============================================================
-       Analysis control (spec 14)
+       Analysis control (spec 13)
        ============================================================ -->
   <xs:element name="proc">
     <xs:complexType mixed="true">

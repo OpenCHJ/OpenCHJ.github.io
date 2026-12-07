@@ -286,8 +286,8 @@ OCX のタグはブラウザにとって未知のタグなので、そのまま�
 
 スキーマによる検証は、XHTML のファイル全体ではなく、**`ocx:doc` を取り出したもの** に対して行います（仕様書 [付録 B.1](ocx-standard.md#b1-スキーマ)）。XHTML と組み合わせた文書には、次の二つを使います。
 
-- XSD: [ocx-standard-tei.xsd](https://openchj.github.io/schema/ocx/standard/0.6/ocx-standard-tei.xsd)（TEI や XHTML の要素と組み合わせる文書用）
-- Schematron: [ocx-standard.sch](https://openchj.github.io/schema/ocx/standard/0.6/ocx-standard.sch)
+- XSD: [ocx-standard-tei.xsd](https://openchj.github.io/schema/ocx/standard/0.7/ocx-standard-tei.xsd)（TEI や XHTML の要素と組み合わせる文書用）
+- Schematron: [ocx-standard.sch](https://openchj.github.io/schema/ocx/standard/0.7/ocx-standard.sch)
 
 次の Python のスクリプトは、ファイルの中の `ocx:doc` を取り出して検証します（lxml が必要です。二つのスキーマのファイルを同じフォルダに置いて実行します）。
 
