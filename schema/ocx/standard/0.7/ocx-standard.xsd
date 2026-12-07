@@ -12,6 +12,8 @@
   - ocx:corr does not have both empty content and empty @orig (spec 11.1)
   - ocx:hendokuOrig and ocx:hendoku are paired one-to-one by @henID, ocx:hendokuOrig
     comes first, ocx:hendoku is not empty and not nested (spec 12.1)
+  - ocx:hendoku contains only characters that are not in the original (spec 12.1;
+    cannot be checked mechanically)
   - prefixed and unprefixed forms are not mixed in one document (spec 3.3)
   - sentence boundaries are marked with ocx:eos (spec 1.1, 16.1)
 -->
@@ -183,7 +185,7 @@
     <xs:complexType>
       <xs:attribute name="henID" type="ocx:nonEmptyString" use="required"/>
       <xs:attribute name="orig" type="ocx:nonEmptyString" use="required"/>
-      <xs:attribute name="henType" type="xs:string"/>
+      <xs:attribute name="henType" type="ocx:henTypeType"/>
     </xs:complexType>
   </xs:element>
 
@@ -193,6 +195,13 @@
       <xs:attribute name="henID" type="ocx:nonEmptyString" use="required"/>
     </xs:complexType>
   </xs:element>
+
+  <xs:simpleType name="henTypeType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="★"/>
+      <xs:enumeration value="▲"/>
+    </xs:restriction>
+  </xs:simpleType>
 
   <xs:simpleType name="nonEmptyString">
     <xs:restriction base="xs:string">
