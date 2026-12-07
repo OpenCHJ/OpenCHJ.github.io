@@ -130,41 +130,47 @@
     </sch:rule>
   </sch:pattern>
 
-  <!-- 12.1 返読 -->
-  <sch:pattern id="hendoku">
-    <sch:rule context="ocx:henOrig">
-      <sch:assert test="@orig != ''">
-        ocx:henOrig の @orig は空であってはなりません（12.1）。
+  <!-- 12 返読・再読・補読・置き字 -->
+  <sch:pattern id="del-ins">
+    <sch:rule context="ocx:del">
+      <sch:assert test="@henID or @orig != ''">
+        対にしない ocx:del（置き字）の @orig は空であってはなりません。@orig を空にできるのは再読文字（ocx:ins と対にする場合）だけです（12.1）。
       </sch:assert>
-      <sch:assert test="count(ancestor::ocx:doc[1]//ocx:henOrig[@henID = current()/@henID]) = 1">
-        同じ ocx:doc の中で、同じ henID を持つ ocx:henOrig は一つだけです（12.1）。
+      <sch:assert test="not(@henID) or count(ancestor::ocx:doc[1]//ocx:del[@henID = current()/@henID]) = 1">
+        同じ ocx:doc の中で、同じ henID を持つ ocx:del は一つだけです（12.1）。
       </sch:assert>
-      <sch:assert test="count(ancestor::ocx:doc[1]//ocx:hen[@henID = current()/@henID]) = 1">
-        ocx:henOrig には、同じ henID を持つ ocx:hen が同じ ocx:doc の中に一つ必要です（12.1）。
+      <sch:assert test="not(@henID) or count(ancestor::ocx:doc[1]//ocx:ins[@henID = current()/@henID]) = 1">
+        henID を持つ ocx:del には、同じ henID を持つ ocx:ins が同じ ocx:doc の中に一つ必要です（12.1）。
+      </sch:assert>
+      <sch:assert test="not(@mark) or @henID">
+        @mark は、ocx:ins と対にする ocx:del にだけ書けます（12.1）。
       </sch:assert>
     </sch:rule>
-    <sch:rule context="ocx:hen">
+    <sch:rule context="ocx:ins">
       <sch:assert test="normalize-space(.) != ''">
-        ocx:hen の要素内容は空であってはなりません（12.1）。
+        ocx:ins の要素内容は空であってはなりません（12.1）。
       </sch:assert>
-      <sch:assert test="not(ancestor::ocx:hen)">
-        ocx:hen は入れ子にしてはなりません（12.1）。
+      <sch:assert test="not(ancestor::ocx:ins)">
+        ocx:ins は入れ子にしてはなりません（12.1）。
       </sch:assert>
-      <sch:assert test="count(ancestor::ocx:doc[1]//ocx:hen[@henID = current()/@henID]) = 1">
-        同じ ocx:doc の中で、同じ henID を持つ ocx:hen は一つだけです（12.1）。
+      <sch:assert test="not(@henID) or count(ancestor::ocx:doc[1]//ocx:ins[@henID = current()/@henID]) = 1">
+        同じ ocx:doc の中で、同じ henID を持つ ocx:ins は一つだけです（12.1）。
       </sch:assert>
-      <sch:assert test="preceding::ocx:henOrig[@henID = current()/@henID][generate-id(ancestor::ocx:doc[1]) = generate-id(current()/ancestor::ocx:doc[1])]">
-        ocx:hen より前に、同じ henID を持つ ocx:henOrig が同じ ocx:doc の中に必要です（12.1）。
+      <sch:assert test="not(@henID) or preceding::ocx:del[@henID = current()/@henID][generate-id(ancestor::ocx:doc[1]) = generate-id(current()/ancestor::ocx:doc[1])]">
+        henID を持つ ocx:ins より前に、同じ henID を持つ ocx:del が同じ ocx:doc の中に必要です（12.1）。
+      </sch:assert>
+      <sch:assert test="not(@mark) or @henID">
+        @mark は、ocx:del と対にする ocx:ins にだけ書けます（12.1）。
       </sch:assert>
     </sch:rule>
   </sch:pattern>
 
-  <!-- 12.1 返り点の組み合わせ -->
-  <sch:pattern id="hendoku-mark">
-    <sch:rule context="ocx:hen[@mark]">
-      <sch:let name="o" value="ancestor::ocx:doc[1]//ocx:henOrig[@henID = current()/@henID][@mark][1]/@mark"/>
+  <!-- 12.5 返り点の組み合わせ -->
+  <sch:pattern id="del-ins-mark">
+    <sch:rule context="ocx:ins[@mark][@henID]">
+      <sch:let name="o" value="ancestor::ocx:doc[1]//ocx:del[@henID = current()/@henID][@mark][1]/@mark"/>
       <sch:assert test="not($o) or (@mark = '一' and $o = '二') or (@mark = '上' and ($o = '中' or $o = '下')) or (@mark = '甲' and $o = '乙') or (@mark = '天' and $o = '地')">
-        対になる ocx:henOrig と ocx:hen の @mark の組み合わせが正しくありません（二と一、中・下と上、乙と甲、地と天。12.1）。
+        対になる ocx:del と ocx:ins の @mark の組み合わせが正しくありません（二と一、中・下と上、乙と甲、地と天。12.5）。
       </sch:assert>
     </sch:rule>
   </sch:pattern>

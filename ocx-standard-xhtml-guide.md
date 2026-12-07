@@ -138,7 +138,7 @@ OCX の文書は XML なので、HTML よりも書き方が厳密です。ふだ
 | 踊り字 | `ocx:odoriji` | `つ<ocx:odoriji orig="ゞ">づ</ocx:odoriji>けて` | [3.3](ocx-standard-guide.md#33-踊り字-ocxodoriji) |
 | 濁点の補い | `ocx:vMark` | `た<ocx:vMark>づ</ocx:vMark>ねました` | [3.4](ocx-standard-guide.md#34-濁点の補い-ocxvmark) |
 | 誤字・脱字・衍字 | `ocx:corr` | `<ocx:corr orig="解">蟹</ocx:corr>` | [3.5](ocx-standard-guide.md#35-誤字脱字衍字-ocxcorr) |
-| 返読 | `ocx:henOrig`, `ocx:hen` | `<ocx:henOrig henID="h1" orig="不"/>猒<ocx:hen henID="h1">ズ</ocx:hen>` | [3.6](ocx-standard-guide.md#36-返読-ocxhenorig-と-ocxhen) |
+| 返読・再読・補読・置き字 | `ocx:del`, `ocx:ins` | `<ocx:del henID="h1" orig="不"/>猒<ocx:ins henID="h1">ズ</ocx:ins>` | [3.6](ocx-standard-guide.md#36-返読再読補読置き字-ocxdel-と-ocxins) |
 | 注記 | `ocx:comment` | `<ocx:comment text="…"/>` | [3.7](ocx-standard-guide.md#37-注記-ocxcomment) |
 | 割書 | `ocx:warigaki` | `<ocx:warigaki>…<ocx:wbr/>…</ocx:warigaki>` | [3.8](ocx-standard-guide.md#38-割書-ocxwarigaki) |
 | 解析する辞書の指定 | `ocx:proc` | `<ocx:proc dic="Qkana">…</ocx:proc>` | [3.9](ocx-standard-guide.md#39-解析の制御-ocxproc-と-ocxskip) |
