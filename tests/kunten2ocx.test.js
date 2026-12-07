@@ -270,6 +270,8 @@ for (const [alt, std] of [
   ['為t知h其o人k', '為㆜知㆛其㆚人㆙'],
   ['聞g知c其人j', '聞㆘知㆗其人㆖'],
   ['不ﾚ知㆓其人1', '不㆑知㆓其人㆒'],
+  ['所-以ﾚ然', '所㆐以㆑然'],
+  ['不ﾚ得2已-矣1', '不㆑得㆓已㆐矣㆒'],
 ]) {
   const a = k.convert(alt), b = k.convert(std);
   assert.strictEqual(a.xml, b.xml, alt);
@@ -280,7 +282,8 @@ for (const [alt, std] of [
 // 代用表記にしない場合: 漢字の直後でない数字・英字、全角、オプションで無効にした場合
 for (const [src, opts] of [
   ['1知', undefined], ['知、1人', undefined], ['不１知２', undefined], ['不ｊ知', undefined],
-  ['不ﾚ知2其人1', { alt: false }],
+  ['不ﾚ知2其人1', { alt: false }], ['所-以', { alt: false }],
+  ['知-', undefined], ['-知', undefined], ['知ラ-人', undefined], ['知－人', undefined],
 ]) {
   const r = k.convert(src, opts);
   assert.strictEqual(r.xml, src, src);

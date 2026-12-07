@@ -125,7 +125,8 @@
     function unit() {
       var base = s[i];
       i++;
-      while (i + 1 < s.length && s[i] === TATE && isKanji(s[i + 1])) { // 竪点でつないだ熟語は一つの単位
+      // 竪点（代用表記では半角ハイフン）でつないだ熟語は一つの単位
+      while (i + 1 < s.length && (s[i] === TATE || (useAlt && s[i] === '-')) && isKanji(s[i + 1])) {
         base += s[i + 1];
         i += 2;
       }
@@ -349,7 +350,7 @@
     prefix: 'ocx:',   // 要素名の接頭辞（'' で省略）
     mark: true,       // 返り点を mark 属性に記録する
     saidoku: true,    // 再読文字を自動で判定する
-    alt: true,        // 代用表記（ﾚ 1 2 3 4 j c g k o h t）を返り点として扱う
+    alt: true,        // 代用表記（ﾚ 1 2 3 4 j c g k o h t、竪点の -）を返り点として扱う
     idPrefix: 'h',    // henID の接頭辞
     idStart: 1,       // henID の開始番号
     eos: false,       // 「。」のあとに eos を入れる

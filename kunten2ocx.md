@@ -25,7 +25,7 @@
 <div class="k2o-opts">
 <label><input type="checkbox" id="k2o-mark" checked> 返り点を <code>mark</code> に記録する</label>
 <label><input type="checkbox" id="k2o-saidoku" checked> 再読文字を自動で判定する</label>
-<label><input type="checkbox" id="k2o-alt" checked> 代用表記（<code>ﾚ 1 2 j k</code> など）を返り点として扱う</label>
+<label><input type="checkbox" id="k2o-alt" checked> 代用表記（<code>ﾚ 1 2 j k -</code> など）を返り点として扱う</label>
 <label><input type="checkbox" id="k2o-prefix" checked> 接頭辞 <code>ocx:</code> を付ける</label>
 <label><input type="checkbox" id="k2o-eos"> 「。」のあとに <code>eos</code> を入れる</label>
 <label><input type="checkbox" id="k2o-doc"> <code>doc</code> で囲む</label>
@@ -70,15 +70,18 @@
 | 一 二 三 四 | `1` `2` `3` `4` |
 | 上 中 下 | `j` `c` `g` |
 | 甲 乙 丙 丁 | `k` `o` `h` `t` |
+| 竪点 | `-`（半角ハイフン） |
 
 ```
 不ﾚ知2其人1        （不㆑知㆓其人㆒ と同じ）
 有g能為2狗盗1者j    （有㆘能為㆓狗盗㆒者㆖ と同じ）
+所-以ﾚ然           （所㆐以㆑然 と同じ）
 ```
 
-- 数字と英字は **半角** で書きます（英字は大文字でも構いません）。全角の数字・英字は、返り点として扱いません。
+- 数字・英字・ハイフンは **半角** で書きます（英字は大文字でも構いません）。全角の数字・英字・ハイフンは、返り点として扱いません。
 - 代用表記は、**漢字（とその送り仮名・`( )`）の直後** に書いた場合だけ返り点として扱います。一レ点は `1ﾚ` と書きます。
-- 天・地・人点と竪点には代用表記がありません。漢文用記号（入力欄の上のボタン）で書いてください。
+- 竪点のハイフンは、**漢字と漢字の間** に書いた場合だけ竪点として扱います。
+- 天・地・人点には代用表記がありません。漢文用記号（入力欄の上のボタン）で書いてください。
 - 対応する返り点が見つからない代用表記（「巻1」の `1` など）は、本文の文字としてそのまま残し、警告を出します。本文に、漢字の直後に半角の数字や上の英字が多く出てくる場合は、「代用表記を返り点として扱う」のチェックを外してください。
 
 ### `( )` の扱い
