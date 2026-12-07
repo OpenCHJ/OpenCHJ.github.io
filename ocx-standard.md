@@ -230,7 +230,7 @@ OCX Standard は TEI 語彙を **閉じたサブセットとしては限定し�
 
 OCX が独自の要素を定めるのは、次の二つの場合に限ります。
 
-1. TEI の要素を使うと、本文ではない文字列が本文に入ってしまう場合（注記 `ocx:comment`、ルビ `ocx:r`、訂正・踊り字・濁点 `ocx:corr`・`ocx:odoriji`・`ocx:vMark`、返読 `ocx:hendoku`・`ocx:hendokuOrig`、割書 `ocx:warigaki` など）
+1. TEI の要素を使うと、本文ではない文字列が本文に入ってしまう場合（注記 `ocx:comment`、ルビ `ocx:r`、訂正・踊り字・濁点 `ocx:corr`・`ocx:odoriji`・`ocx:vMark`、返読 `ocx:hen`・`ocx:henOrig`、割書 `ocx:warigaki` など）
 2. TEI に相当する要素がない場合（解析の制御 `ocx:proc`・`ocx:skip`、文境界の印 `ocx:eos`）
 
 これ以外の情報は、TEI の語彙で表します。同じ役割の要素を OCX には設けません。
@@ -427,43 +427,43 @@ OCX mini 由来の `ocx:eos`（空要素）も文境界の表示として使用�
 
 OCX では、返読のある箇所も本文を **読む順（訓読順）** で書きます。返って読む字は原文での位置から取り除き、読む位置に書きます。原文での位置と原文の字は、空要素の属性として残します。
 
-- **`ocx:hendokuOrig`**（空要素）: 返って読む字が **原文で書かれていた位置** に置き、原文の字を `@orig` に記録します。
-- **`ocx:hendoku`**: 返って読む字を **読む位置** に置きます。要素内容は、読む位置に書く文字列（原文の字を仮名に直したものなど）で、解析対象です。
+- **`ocx:henOrig`**（空要素）: 返って読む字が **原文で書かれていた位置** に置き、原文の字を `@orig` に記録します。
+- **`ocx:hen`**: 返って読む字を **読む位置** に置きます。要素内容は、読む位置に書く文字列（原文の字を仮名に直したものなど）で、解析対象です。
 
-対になる `ocx:hendokuOrig` と `ocx:hendoku` は、同じ値の `@henID` で結びます。
+対になる `ocx:henOrig` と `ocx:hen` は、同じ値の `@henID` で結びます。
 
-### 12.1 `ocx:hendokuOrig` と `ocx:hendoku`
+### 12.1 `ocx:henOrig` と `ocx:hen`
 
 例（原文 `「我垢穢ヲ不猒」ト云テ`）:
 
 ```xml
-「<ocx:r rt="われ">我</ocx:r><ocx:r rt="く">垢</ocx:r><ocx:r rt="ゑ">穢</ocx:r>ヲ<ocx:r rt="いとは"><ocx:hendokuOrig henID="h1" orig="不"/>猒<ocx:hendoku henID="h1">ズ</ocx:hendoku></ocx:r>」ト<ocx:r rt="いひ">云</ocx:r>テ
+「<ocx:r rt="われ">我</ocx:r><ocx:r rt="く">垢</ocx:r><ocx:r rt="ゑ">穢</ocx:r>ヲ<ocx:r rt="いとは"><ocx:henOrig henID="h1" orig="不"/>猒<ocx:hen henID="h1">ズ</ocx:hen></ocx:r>」ト<ocx:r rt="いひ">云</ocx:r>テ
 ```
 
 - 解析用テキストは `「我垢穢ヲ猒ズ」ト云テ` です。
-- 原文では「不」が「猒」の前にあったことを、`ocx:hendokuOrig` の位置と `@orig` が示します。
+- 原文では「不」が「猒」の前にあったことを、`ocx:henOrig` の位置と `@orig` が示します。
 
-`ocx:hendokuOrig`
+`ocx:henOrig`
 
 | 属性 | 必須 | 内容 |
 |---|---|---|
-| `henID` | ○ | 返読の識別子。対になる `ocx:hendoku` と同じ値 |
+| `henID` | ○ | 返読の識別子。対になる `ocx:hen` と同じ値 |
 | `orig` | ○ | 原文の字（返って読む字の原表記） |
 | `henType` | 任意 | 返読の種別（制限語彙、下記） |
 
-`ocx:hendoku`
+`ocx:hen`
 
 | 属性 | 必須 | 内容 |
 |---|---|---|
-| `henID` | ○ | 返読の識別子。対になる `ocx:hendokuOrig` と同じ値 |
+| `henID` | ○ | 返読の識別子。対になる `ocx:henOrig` と同じ値 |
 
 - `@henID` の値は任意の文字列です（例: `h1`, `000000030`）。一つの `ocx:doc` の中で、返読の箇所ごとに異なる値にします。
-- `ocx:hendoku` の要素内容は、`@orig` の字を読む位置に書き表した文字列です。仮名に直したもの（`ズ` など）でも、原文の字そのまま（`不` など）でも構いません。
-- `ocx:hendoku` の中には、**原文にない文字だけ** を入れます。原文に別に書かれている文字（送り仮名など）は、`ocx:hendoku` の外に書きます。`ocx:hendoku` の中に入れた文字は、原文を復元するときに取り除かれるためです（[12.2](#122-解析入力生成と原文の復元)）。
+- `ocx:hen` の要素内容は、`@orig` の字を読む位置に書き表した文字列です。仮名に直したもの（`ズ` など）でも、原文の字そのまま（`不` など）でも構いません。
+- `ocx:hen` の中には、**原文にない文字だけ** を入れます。原文に別に書かれている文字（送り仮名など）は、`ocx:hen` の外に書きます。`ocx:hen` の中に入れた文字は、原文を復元するときに取り除かれるためです（[12.2](#122-解析入力生成と原文の復元)）。
 
 ```xml
-<!-- 原文「可死シ」: 「シ」は原文にあるので ocx:hendoku の外に書く -->
-<ocx:hendokuOrig henID="h3" orig="可" henType="▲"/>死<ocx:hendoku henID="h3">ベ</ocx:hendoku>シ
+<!-- 原文「可死シ」: 「シ」は原文にあるので ocx:hen の外に書く -->
+<ocx:henOrig henID="h3" orig="可" henType="▲"/>死<ocx:hen henID="h3">ベ</ocx:hen>シ
 ```
 
 `henType` 制限語彙:
@@ -474,39 +474,39 @@ OCX では、返読のある箇所も本文を **読む順（訓読順）** で�
 | `★` | 原文「不猒」→「猒ズ」、原文「被止テ」→「止ラレテ」 |
 | `▲` | 原文「可死シ」→「死ベシ」、原文「可残キ」→「残ベキ」 |
 
-- `ocx:hendokuOrig` と `ocx:hendoku` は、ルビ（`ocx:r`）の内側にも外側にも置けます。対の一方だけがルビの内側にあっても構いません。
+- `ocx:henOrig` と `ocx:hen` は、ルビ（`ocx:r`）の内側にも外側にも置けます。対の一方だけがルビの内側にあっても構いません。
 
 例（原文 `命可残キ`。返って読む字がルビの外側にある場合）:
 
 ```xml
-<ocx:r rt="いのち">命</ocx:r><ocx:hendokuOrig henID="h2" orig="可"/><ocx:r rt="のこる">残</ocx:r><ocx:hendoku henID="h2">ベ</ocx:hendoku>キ
+<ocx:r rt="いのち">命</ocx:r><ocx:henOrig henID="h2" orig="可"/><ocx:r rt="のこる">残</ocx:r><ocx:hen henID="h2">ベ</ocx:hen>キ
 ```
 
 解析用テキストは `命残ベキ` です。
 
 **制約（必須）**
 
-- `ocx:hendokuOrig` と `ocx:hendoku` は、同じ `ocx:doc` の中で、同じ `@henID` を持つものが **一つずつ** 対になります。
-- 対になる `ocx:hendokuOrig` は、`ocx:hendoku` より **前** に置きます（返読は、前に書かれた字を後で読むものです）。
-- `ocx:hendokuOrig@orig` と、`ocx:hendoku` の要素内容は、空であってはなりません。
-- `ocx:hendoku` の要素内容には、原文に別に書かれている文字を含めてはなりません。
-- `ocx:hendokuOrig@henType` を指定する場合、値は制限語彙のいずれかです。
-- `ocx:hendoku` は入れ子にしてはなりません。
+- `ocx:henOrig` と `ocx:hen` は、同じ `ocx:doc` の中で、同じ `@henID` を持つものが **一つずつ** 対になります。
+- 対になる `ocx:henOrig` は、`ocx:hen` より **前** に置きます（返読は、前に書かれた字を後で読むものです）。
+- `ocx:henOrig@orig` と、`ocx:hen` の要素内容は、空であってはなりません。
+- `ocx:hen` の要素内容には、原文に別に書かれている文字を含めてはなりません。
+- `ocx:henOrig@henType` を指定する場合、値は制限語彙のいずれかです。
+- `ocx:hen` は入れ子にしてはなりません。
 
 **推奨**
 
-- 対になる `ocx:hendokuOrig` と `ocx:hendoku` は、同じ文の中に置きます。
+- 対になる `ocx:henOrig` と `ocx:hen` は、同じ文の中に置きます。
 
 ### 12.2 解析入力生成と原文の復元
 
-- 解析入力生成では、`ocx:hendokuOrig` は除去し、`ocx:hendoku` は **要素内容のみ**を出力します。`@henID`, `@orig`, `@henType` は保持情報（解析用テキストに含めない）とします。
-- `ocx:hendokuOrig` は空要素であるため、本文の文字数・オフセットに影響しません。文字オフセットは、訓読順の本文の上で数えます。
-- 原文の順序の文字列は、`ocx:hendokuOrig` をその `@orig` の値に置き換え、`ocx:hendoku` を要素内容ごと取り除くことで復元できます。
+- 解析入力生成では、`ocx:henOrig` は除去し、`ocx:hen` は **要素内容のみ**を出力します。`@henID`, `@orig`, `@henType` は保持情報（解析用テキストに含めない）とします。
+- `ocx:henOrig` は空要素であるため、本文の文字数・オフセットに影響しません。文字オフセットは、訓読順の本文の上で数えます。
+- 原文の順序の文字列は、`ocx:henOrig` をその `@orig` の値に置き換え、`ocx:hen` を要素内容ごと取り除くことで復元できます。
 
 ### 12.3 `ocx:skip`（`pos="kanbun"`）との使い分け
 
 - 漢文を訓読せず、形態素解析も行わない場合（白文のまま残す場合）は、原文の順序のまま `ocx:skip`（`pos="kanbun"`）で囲みます（[14.2](#142-ocxskip解析対象外範囲)）。
-- 訓読した順序で形態素解析を行う場合に、`ocx:hendokuOrig` と `ocx:hendoku` を用います。
+- 訓読した順序で形態素解析を行う場合に、`ocx:henOrig` と `ocx:hen` を用います。
 
 ---
 
@@ -688,8 +688,8 @@ OCX Standard は、形態素解析の制御を **2種類の範囲タグ**で表�
 - `ocx:odoriji` → 要素内容のみ出力（`@orig` は除外）
 - `ocx:vMark` → 要素内容のみ出力
 - `ocx:corr` → 要素内容のみ出力（`@orig` は除外）
-- `ocx:hendokuOrig` → 除去
-- `ocx:hendoku` → 要素内容のみ出力（`@henID` は除外）
+- `ocx:henOrig` → 除去
+- `ocx:hen` → 要素内容のみ出力（`@henID` は除外）
 - `ocx:comment` → 除去
 - `ocx:proc` → `norm` 適用 → `dic` 指定解析
 - `ocx:skip` → `tokenize` 規則で擬似トークン化し `pos` を付与（`ocx:proc` の中にあっても `norm` は適用せず、まとめた短単位に辞書の解析結果は付けない）。`tokenize="space"` の区切り文字は、形態素解析の結果のまま 1 短単位として残す（[14.2](#142-ocxskip解析対象外範囲)）
@@ -708,7 +708,7 @@ OCX Standard は、形態素解析の制御を **2種類の範囲タグ**で表�
 | `ocx:proc@norm` | 指定がない場合と同じ | 外側の `ocx:proc` の指定、なければ正規化を行わない |
 | `ocx:skip@tokenize` | `single` として処理 | `single` として処理 |
 | `ocx:skip@pos` | 警告を出し、指定されていた値をそのまま品詞として出力 | `other` として処理 |
-| `ocx:hendokuOrig@henType` | 無視する（解析用テキストに影響しない） | 指定がないものとして処理 |
+| `ocx:henOrig@henType` | 無視する（解析用テキストに影響しない） | 指定がないものとして処理 |
 
 いずれの場合も、文書としては本仕様に適合しません（[16章](#16-適合性conformance)）。処理系が処理を止めないための規則です。
 
@@ -758,14 +758,14 @@ OCX Standard 準拠と主張する文書は、少なくとも次を満たす必�
 - `ocx:vMark` の要素内容は 1 文字
 - `ocx:odoriji` と `ocx:vMark` を入れ子にする場合は `ocx:odoriji` が外側
 - `ocx:corr` は `@orig` を持ち、要素内容と `@orig` の両方が空ではない
-- `ocx:hendokuOrig` は `@henID` と空ではない `@orig` を持ち、`ocx:hendoku` は `@henID` と空ではない要素内容を持つ
-- `ocx:hendokuOrig` と `ocx:hendoku` は、同じ `ocx:doc` の中で同じ `@henID` を持つものが一つずつ対になり、`ocx:hendokuOrig` が前にある
-- `ocx:hendoku` は入れ子にしない
+- `ocx:henOrig` は `@henID` と空ではない `@orig` を持ち、`ocx:hen` は `@henID` と空ではない要素内容を持つ
+- `ocx:henOrig` と `ocx:hen` は、同じ `ocx:doc` の中で同じ `@henID` を持つものが一つずつ対になり、`ocx:henOrig` が前にある
+- `ocx:hen` は入れ子にしない
 - `ocx:proc` の `@dic`, `@norm` は制限語彙のいずれか
 - `ocx:skip` の `@tokenize` は `single|space` のいずれか
 - `ocx:skip` の `@pos` は制限語彙のいずれか
-- `ocx:hendokuOrig` の `@henType` は、指定する場合、制限語彙のいずれか
-- `ocx:hendoku` の要素内容は、原文に別に書かれている文字を含まない
+- `ocx:henOrig` の `@henType` は、指定する場合、制限語彙のいずれか
+- `ocx:hen` の要素内容は、原文に別に書かれている文字を含まない
 - `ocx:proc` は `ocx:skip` 内に出現しない
 - `ocx:skip` は入れ子にしない
 
@@ -786,7 +786,7 @@ OCX Standard 準拠と主張する文書は、少なくとも次を満たす必�
 ## 付録 A: 用語
 
 - **文字オフセット**: 文字列上の位置（開始・終了）で注釈や解析結果を対応付ける方法。
-- **返読**: 原文で前に書かれている字を、後ろの字のあとに返って読むこと。OCX では本文を読む順（訓読順）で書き、原文での位置と字を `ocx:hendokuOrig` に残す。
+- **返読**: 原文で前に書かれている字を、後ろの字のあとに返って読むこと。OCX では本文を読む順（訓読順）で書き、原文での位置と字を `ocx:henOrig` に残す。
 - **解析対象外**: 形態素解析を行わないこと（`ocx:skip`）。文字は本文文字列として残り、擬似トークン化される。
 - **擬似トークン化**: 形態素解析の結果によらず、規則で短単位にまとめる処理（`ocx:skip`）。`tokenize="space"` では、区切り文字の判定にだけ形態素解析器の分割結果を用いる。
 
@@ -819,7 +819,7 @@ Schematron（`ocx-standard.sch`）では、次の規則を検証します。
 - `ocx:proc` を `ocx:skip` の内部に置かないこと、`ocx:skip` を入れ子にしないこと（[14.2](#142-ocxskip解析対象外範囲)）
 - `ocx:odoriji` と `ocx:vMark` の入れ子の順（[10.2](#102-踊り字との組み合わせ)）
 - `ocx:corr` の要素内容と `@orig` の両方が空ではないこと（[11.1](#111-ocxcorr誤字脱字衍字の修正)）
-- `ocx:hendokuOrig` と `ocx:hendoku` が同じ `@henID` で一つずつ対になり、`ocx:hendokuOrig` が前にあること、`@orig` と `ocx:hendoku` の要素内容が空ではないこと、`ocx:hendoku` を入れ子にしないこと（[12.1](#121-ocxhendokuorig-と-ocxhendoku)）
+- `ocx:henOrig` と `ocx:hen` が同じ `@henID` で一つずつ対になり、`ocx:henOrig` が前にあること、`@orig` と `ocx:hen` の要素内容が空ではないこと、`ocx:hen` を入れ子にしないこと（[12.1](#121-ocxhenorig-と-ocxhen)）
 
 XSD による検証の対象は、`ocx:doc` をルートとする文書（解析用 XML、または原本から `ocx:doc` を取り出したもの）です。`ocx:doc` を TEI や XHTML の文書に埋め込んだ原本は、`ocx:doc` を取り出してから検証します（複数ある場合は、それぞれを検証します）。`ocx-standard-tei.xsd` は、TEI に限らず、XHTML など OCX 以外の名前空間の要素を含む文書に使えます。
 
@@ -898,7 +898,7 @@ TEI 文書は `tei:TEI` > `tei:teiHeader` + `tei:text` > `tei:front` / `tei:body
 | `<ocx:corr orig="">に</ocx:corr>`（脱字） | `<tei:supplied reason="omitted">に</tei:supplied>` |
 | `<ocx:odoriji orig="ゝ">こ</ocx:odoriji>` | `<tei:choice><tei:orig>ゝ</tei:orig><tei:reg>こ</tei:reg></tei:choice>` |
 | `<ocx:vMark>ば</ocx:vMark>` | `<tei:choice><tei:orig>は</tei:orig><tei:reg>ば</tei:reg></tei:choice>` |
-| `ocx:hendokuOrig`, `ocx:hendoku` | 対応する TEI 要素なし（原文の順序に戻した文字列で記述する。[12.2](#122-解析入力生成と原文の復元)） |
+| `ocx:henOrig`, `ocx:hen` | 対応する TEI 要素なし（原文の順序に戻した文字列で記述する。[12.2](#122-解析入力生成と原文の復元)） |
 | `<ocx:warigaki>…</ocx:warigaki>` | `<tei:seg type="warigaki">…</tei:seg>` など |
 | `<ocx:wbr/>` | `<tei:lb/>` |
 | `<ocx:eos/>` | `tei:s` による文の括り |
@@ -965,9 +965,9 @@ v0.6 系の最終版は [OCX Standard v0.62β](ocx-standard_v06.md) です。
 
 ### E.1 新しい要素
 
-- **`ocx:hendokuOrig`** と **`ocx:hendoku`**（返読）を追加しました（[12章](#12-返読hendoku)）。漢文訓読体などの返読箇所を、本文は読む順（訓読順）で書き、原文での位置と字を属性に残して表します。
-- `ocx:hendokuOrig` と `ocx:hendoku` は、`ocx:r`・`ocx:warigaki`・`ocx:proc`・`ocx:skip` の中にも置けます。
-- `ocx:hendoku` の中には原文にない文字だけを入れ、`ocx:hendokuOrig@henType` の値は制限語彙（`★` `▲`）に限ります。
+- **`ocx:henOrig`** と **`ocx:hen`**（返読）を追加しました（[12章](#12-返読hendoku)）。漢文訓読体などの返読箇所を、本文は読む順（訓読順）で書き、原文での位置と字を属性に残して表します。
+- `ocx:henOrig` と `ocx:hen` は、`ocx:r`・`ocx:warigaki`・`ocx:proc`・`ocx:skip` の中にも置けます。
+- `ocx:hen` の中には原文にない文字だけを入れ、`ocx:henOrig@henType` の値は制限語彙（`★` `▲`）に限ります。
 
 ### E.2 章番号
 

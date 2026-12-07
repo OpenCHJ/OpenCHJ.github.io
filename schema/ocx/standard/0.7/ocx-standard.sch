@@ -132,29 +132,29 @@
 
   <!-- 12.1 返読 -->
   <sch:pattern id="hendoku">
-    <sch:rule context="ocx:hendokuOrig">
+    <sch:rule context="ocx:henOrig">
       <sch:assert test="@orig != ''">
-        ocx:hendokuOrig の @orig は空であってはなりません（12.1）。
+        ocx:henOrig の @orig は空であってはなりません（12.1）。
       </sch:assert>
-      <sch:assert test="count(ancestor::ocx:doc[1]//ocx:hendokuOrig[@henID = current()/@henID]) = 1">
-        同じ ocx:doc の中で、同じ henID を持つ ocx:hendokuOrig は一つだけです（12.1）。
+      <sch:assert test="count(ancestor::ocx:doc[1]//ocx:henOrig[@henID = current()/@henID]) = 1">
+        同じ ocx:doc の中で、同じ henID を持つ ocx:henOrig は一つだけです（12.1）。
       </sch:assert>
-      <sch:assert test="count(ancestor::ocx:doc[1]//ocx:hendoku[@henID = current()/@henID]) = 1">
-        ocx:hendokuOrig には、同じ henID を持つ ocx:hendoku が同じ ocx:doc の中に一つ必要です（12.1）。
+      <sch:assert test="count(ancestor::ocx:doc[1]//ocx:hen[@henID = current()/@henID]) = 1">
+        ocx:henOrig には、同じ henID を持つ ocx:hen が同じ ocx:doc の中に一つ必要です（12.1）。
       </sch:assert>
     </sch:rule>
-    <sch:rule context="ocx:hendoku">
+    <sch:rule context="ocx:hen">
       <sch:assert test="normalize-space(.) != ''">
-        ocx:hendoku の要素内容は空であってはなりません（12.1）。
+        ocx:hen の要素内容は空であってはなりません（12.1）。
       </sch:assert>
-      <sch:assert test="not(ancestor::ocx:hendoku)">
-        ocx:hendoku は入れ子にしてはなりません（12.1）。
+      <sch:assert test="not(ancestor::ocx:hen)">
+        ocx:hen は入れ子にしてはなりません（12.1）。
       </sch:assert>
-      <sch:assert test="count(ancestor::ocx:doc[1]//ocx:hendoku[@henID = current()/@henID]) = 1">
-        同じ ocx:doc の中で、同じ henID を持つ ocx:hendoku は一つだけです（12.1）。
+      <sch:assert test="count(ancestor::ocx:doc[1]//ocx:hen[@henID = current()/@henID]) = 1">
+        同じ ocx:doc の中で、同じ henID を持つ ocx:hen は一つだけです（12.1）。
       </sch:assert>
-      <sch:assert test="preceding::ocx:hendokuOrig[@henID = current()/@henID][generate-id(ancestor::ocx:doc[1]) = generate-id(current()/ancestor::ocx:doc[1])]">
-        ocx:hendoku より前に、同じ henID を持つ ocx:hendokuOrig が同じ ocx:doc の中に必要です（12.1）。
+      <sch:assert test="preceding::ocx:henOrig[@henID = current()/@henID][generate-id(ancestor::ocx:doc[1]) = generate-id(current()/ancestor::ocx:doc[1])]">
+        ocx:hen より前に、同じ henID を持つ ocx:henOrig が同じ ocx:doc の中に必要です（12.1）。
       </sch:assert>
     </sch:rule>
   </sch:pattern>
