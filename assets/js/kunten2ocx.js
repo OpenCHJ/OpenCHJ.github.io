@@ -56,10 +56,11 @@
     '猶': 'ゴトシ', '由': 'ゴトシ', '盍': 'ザル'
   };
 
-  var OPEN_SUPP = '(（', CLOSE_SUPP = ')）';
-  var OPEN_OKI = '[［', CLOSE_OKI = ']］';
-  var OPEN_YOMI = '{｛', CLOSE_YOMI = '}｝';
-  var HERE = '_＿'; // 返って読む字を入れる位置
+  // 括弧と _ は半角に限る（全角は本文の文字として扱う）
+  var OPEN_SUPP = '(', CLOSE_SUPP = ')';
+  var OPEN_OKI = '[', CLOSE_OKI = ']';
+  var OPEN_YOMI = '{', CLOSE_YOMI = '}';
+  var HERE = '_'; // 返って読む字を入れる位置
 
   function has(obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); }
 
