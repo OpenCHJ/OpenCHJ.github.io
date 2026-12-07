@@ -18,7 +18,7 @@ XML 文書そのものの書き方は、[OCX Standard](ocx-standard.md) を参�
 
 ## 1. 位置づけ
 
-形態論情報データは、OCX 文書から作った解析用テキスト（OCX Standard [14.1](ocx-standard.md#141-解析用テキスト)）を短単位に分割し、単位ごとに形態論情報を付けた表です。各行は、解析用テキストの上の文字位置（開始・終了）によって本文と対応付けられます。[OpenCHJ 中納言](https://chunagon.ninjal.ac.jp/open-chj/) のデータソースに相当します。
+形態論情報データは、OCX 文書から作った解析用テキスト（OCX Standard [15.1](ocx-standard.md#151-解析用テキスト)）を短単位に分割し、単位ごとに形態論情報を付けた表です。各行は、解析用テキストの上の文字位置（開始・終了）によって本文と対応付けられます。[OpenCHJ 中納言](https://chunagon.ninjal.ac.jp/open-chj/) のデータソースに相当します。
 
 ## 2. ファイル
 
@@ -52,7 +52,7 @@ XML 文書そのものの書き方は、[OCX Standard](ocx-standard.md) を参�
 
 ## 4. 文字位置
 
-開始文字位置・終了文字位置は、OCX Standard [14.2](ocx-standard.md#142-文字オフセット) の文字オフセットです。
+開始文字位置・終了文字位置は、OCX Standard [15.2](ocx-standard.md#152-文字オフセット) の文字オフセットです。
 
 - 解析用テキストから文境界の改行を除いた文字列の上で数えます。
 - 単位は Unicode のコードポイントです。

@@ -1,6 +1,6 @@
 # OCX Standard の作り方（OCX のタグだけで書く場合）
 
-最終更新日: 2026-12-03 小木曽
+最終更新日: 2026-12-07 小木曽
 
 このページでは、TEI を使わずに、プレーンテキストに `ocx:` のタグだけを入れて **OCX Standard 準拠の文書** を作る手順を説明します。例文には宮沢賢治「やまなし」（青空文庫）を用います。
 
@@ -30,6 +30,7 @@ OCX Standard の文書は、TEI を使わなくても作れます。`ocx:doc` �
 | ルビ | `ocx:r`（`@rt`） | `ocx:r`（`@rt`, `@lrt`） |
 | 注記 | `ocx:comment` | `ocx:comment` |
 | 踊り字・濁点・誤字 | なし | `ocx:odoriji`, `ocx:vMark`, `ocx:corr` |
+| 返読・再読・補読・置き字 | なし | `ocx:del`, `ocx:ins` |
 | 割書 | なし | `ocx:warigaki`, `ocx:wbr` |
 | 解析の制御 | なし | `ocx:proc`, `ocx:skip` |
 | 接頭辞 `ocx:` の省略 | できる | できる（[2.1](#21-接頭辞を省略する書き方)） |
@@ -146,7 +147,44 @@ OCX Standard の文書にすると、次のようになります。
 - 中身と `@orig` の両方を空にしてはいけません。
 - 解析されるのは中身（直した後の文字）です。
 
-### 3.6 注記: `ocx:comment`
+### 3.6 返読・再読・補読・置き字: `ocx:del` と `ocx:ins`
+
+漢文訓読体の文章などで、原文の順序・文字と、読む順序・文字が違う箇所は、本文を **読む順・読むとおりの文字** で書きます。原文との違いは、二つのタグで残します。
+
+- `ocx:del`（空要素）: 原文にあって、その位置では読まない字があることを示します。原文の字を `@orig` に書きます。
+- `ocx:ins`: 原文のその位置にはなく、読むときにそこに置く文字を囲みます。
+
+「やまなし」にはこうした箇所がないので、次は **説明のための例** です。
+
+**返読**（前に書かれた字を後から返って読む）: 元の位置に `ocx:del`、読む位置に `ocx:ins` を置き、同じ `@henID` で結びます。『今昔物語集』の原文 `不猒` を「猒ズ」、`命可残キ` を「命残ベキ」と読む場合:
+
+```xml
+<ocx:del henID="h1" orig="不"/>猒<ocx:ins henID="h1">ズ</ocx:ins>
+命<ocx:del henID="h2" orig="可"/>残<ocx:ins henID="h2">ベ</ocx:ins>キ
+```
+
+**再読文字**（「未」「将」など、元の位置で読み、返ってもう一度読む字）: 字は元の位置に本文として残し、その直後に `@orig` が空の `ocx:del` を置きます。原文 `未知` を「未ダ知ラズ」と読む場合:
+
+```xml
+未<ocx:del henID="h3" orig=""/>知<ocx:ins henID="h3">ズ</ocx:ins>
+```
+
+**補読**（原文に字がなく、読むときに補う語）: `ocx:ins` だけを置きます。**置き字**（原文にあるが読まない字）: 本文に書かず、`ocx:del` だけを置きます。どちらも `@henID` は書きません。
+
+```xml
+人<ocx:ins>ヲシテ</ocx:ins>往         <!-- 補読: 「ヲシテ」を補う -->
+学<ocx:del orig="而"/>時              <!-- 置き字: 「而」は読まない -->
+```
+
+- 解析されるのは、タグを取り去った本文（「猒ズ」「命残ベキ」「未知ズ」など）です。`@orig` の字は解析されません。
+- `@henID` で結ぶ場合は、同じ `@henID` の `ocx:del` と `ocx:ins` を一つずつ、必ず対にします。`ocx:del` が前です。`@henID` は、一つの `ocx:doc` の中で対ごとに違う値にします（`h1`, `h2`, … など）。
+- `ocx:ins` の中には、原文にない文字だけを入れます。上の例の「キ」のように原文に書かれている送り仮名は、`ocx:ins` の外に書きます。
+- 原文に返り点が付いていて、それを記録する場合は、返って読む字の返り点（`レ`, `二`, `下` など）を `ocx:del` の `@mark` に、返読が始まる字の返り点（`一`, `上` など）を `ocx:ins` の `@mark` に書きます（`<ocx:del henID="h1" orig="不" mark="レ"/>`）。返り点は普通の文字（カタカナ・漢字）で書きます。書ける値は仕様書 [12.5](ocx-standard.md#125-返り点の記録mark) の制限語彙だけです。
+- 返り点を付けた漢文から、これらのタグを自動で付ける [変換ツール](kunten2ocx.md) があります。
+- 原文の誤りを直す場合は `ocx:corr`（[3.5](#35-誤字脱字衍字-ocxcorr)）を使います。`ocx:del`・`ocx:ins` は、訓読のための入れ替えに使います。
+- 漢文を訓読せずに原文のまま残す場合は、`ocx:skip`（`pos="kanbun"`）を使います（[3.9](#39-解析の制御-ocxproc-と-ocxskip)）。
+
+### 3.7 注記: `ocx:comment`
 
 本文に入れたくない注記は、`ocx:comment` の `@text` に書きます。`ocx:comment` は空要素なので、本文の文字数は変わりません。
 
@@ -156,7 +194,7 @@ OCX Standard の文書にすると、次のようになります。
 <ocx:comment text="「□」には、底本では「◆」が内接しています。"/>□<ocx:eos/>
 ```
 
-### 3.7 割書: `ocx:warigaki`
+### 3.8 割書: `ocx:warigaki`
 
 割書（本文の中に小さな字で 2 行に割って書かれた部分）は `ocx:warigaki` で囲みます。割書の中の改行位置は `<ocx:wbr/>` で示します。「やまなし」には割書がないので、次は説明のための例です。
 
@@ -164,9 +202,9 @@ OCX Standard の文書にすると、次のようになります。
 本文<ocx:warigaki>割書の一行目<ocx:wbr/>割書の二行目</ocx:warigaki>本文
 ```
 
-### 3.8 解析の制御: `ocx:proc` と `ocx:skip`
+### 3.9 解析の制御: `ocx:proc` と `ocx:skip`
 
-**辞書を変える（`ocx:proc`）**: 何も指定しなければ、現代書き言葉UniDic で解析されます。別の辞書で解析したい範囲は、`ocx:proc` の `@dic` で辞書を指定します。指定できる辞書は [Web茶まめ](https://chamame.ninjal.ac.jp/) で利用できる UniDic で、一覧は仕様書 [13.1](ocx-standard.md#131-ocxproc解析範囲の特殊処理) にあります。
+**辞書を変える（`ocx:proc`）**: 何も指定しなければ、現代書き言葉UniDic で解析されます。別の辞書で解析したい範囲は、`ocx:proc` の `@dic` で辞書を指定します。指定できる辞書は [Web茶まめ](https://chamame.ninjal.ac.jp/) で利用できる UniDic で、一覧は仕様書 [14.1](ocx-standard.md#141-ocxproc解析範囲の特殊処理) にあります。
 
 「やまなし」のような旧仮名づかいの口語文は、旧仮名口語UniDic（`Qkana`）で解析するのが適しています。本文全体を `ocx:proc` で囲みます。
 
@@ -182,7 +220,7 @@ OCX Standard の文書にすると、次のようになります。
 
 **カタカナをひらがなにしてから解析する（`@norm`）**: カタカナ交じりの文語文などは、`ocx:proc` に `norm="kata2hira"` を指定すると、カタカナをひらがなに置き換えてから解析します。
 
-**`ocx:proc` を入れ子にする**: 内側の `ocx:proc` は、指定していない属性を外側から引き継ぎ、指定した属性だけを上書きします。外側の辞書指定を取り消すには `dic="Gendai-written"`、外側の正規化を取り消すには `norm="none"` を指定します。詳しくは仕様書 [13.1](ocx-standard.md#131-ocxproc解析範囲の特殊処理) を参照してください。
+**`ocx:proc` を入れ子にする**: 内側の `ocx:proc` は、指定していない属性を外側から引き継ぎ、指定した属性だけを上書きします。外側の辞書指定を取り消すには `dic="Gendai-written"`、外側の正規化を取り消すには `norm="none"` を指定します。詳しくは仕様書 [14.1](ocx-standard.md#141-ocxproc解析範囲の特殊処理) を参照してください。
 
 ```xml
 <ocx:proc dic="Kindai-bungo" norm="kata2hira">
@@ -197,7 +235,7 @@ OCX Standard の文書にすると、次のようになります。
 <ocx:skip tokenize="single" pos="uri">https://www.aozora.gr.jp/</ocx:skip>
 ```
 
-`tokenize="single"` は、範囲全体を 1 つの単位にします。`tokenize="space"` にすると、全角スペース・句読点・括弧の位置で区切り、区切られた部分をそれぞれ 1 つの単位にします（区切りになる文字の一覧は仕様書 [13.2](ocx-standard.md#132-ocxskip解析対象外範囲)）。
+`tokenize="single"` は、範囲全体を 1 つの単位にします。`tokenize="space"` にすると、全角スペース・句読点・括弧の位置で区切り、区切られた部分をそれぞれ 1 つの単位にします（区切りになる文字の一覧は仕様書 [14.2](ocx-standard.md#142-ocxskip解析対象外範囲)）。
 
 ```xml
 漢文は<ocx:skip tokenize="space" pos="kanbun">子曰　學而時習之</ocx:skip>という。
@@ -300,6 +338,9 @@ OCX Standard の文書にすると、次のようになります。
 - **`&` や `<` をそのまま書いている**: XML では `&` は `&amp;`、`<` は `&lt;` と書きます。
 - **`ocx:vMark` に 2 文字以上入れている**: 中身は 1 文字です。
 - **`ocx:vMark` を `ocx:odoriji` の外側に置いている**: `ocx:odoriji` が外側です。
+- **返読の箇所を原文の順序のまま書いている**: 本文は読む順に書きます。原文での位置には `ocx:del` を置きます。
+- **`@henID` を付けた `ocx:del` と `ocx:ins` の片方しかない、`@henID` が合っていない**: 同じ `@henID` のものを一つずつ対にします。
+- **補読や置き字を `ocx:corr` で書いている**: `ocx:corr` は原文の誤りを直す場合だけに使います。
 
 ---
 
@@ -307,8 +348,8 @@ OCX Standard の文書にすると、次のようになります。
 
 - [ ] ファイルの文字コードは UTF-8
 - [ ] XML として整形式である（`xmllint --noout ファイル名` などで確認）
-- [ ] XSD による検証を通る（`xmllint --noout --schema ocx-standard.xsd ファイル名` などで確認。XSD は <https://openchj.github.io/schema/ocx/standard/0.6/ocx-standard.xsd>）
-- [ ] Schematron（<https://openchj.github.io/schema/ocx/standard/0.6/ocx-standard.sch>）による検証を通る（手順は仕様書 [付録 B.1](ocx-standard.md#b1-スキーマ)）
+- [ ] XSD による検証を通る（`xmllint --noout --schema ocx-standard.xsd ファイル名` などで確認。XSD は <https://openchj.github.io/schema/ocx/standard/0.7/ocx-standard.xsd>）
+- [ ] Schematron（<https://openchj.github.io/schema/ocx/standard/0.7/ocx-standard.sch>）による検証を通る（手順は仕様書 [付録 B.1](ocx-standard.md#b1-スキーマ)）
 - [ ] 全体が `ocx:doc` で囲まれ、`textID` と `corpusName` がある
 - [ ] OCX 要素は、すべてに `ocx:` が付いているか、すべて省略して `xmlns="https://openchj.github.io/ns/ocx"` を宣言している
 - [ ] すべての文の終わりに `<ocx:eos/>` がある
@@ -317,8 +358,11 @@ OCX Standard の文書にすると、次のようになります。
 - [ ] `ocx:odoriji` の `@orig` は、仕様書の制限語彙のいずれか
 - [ ] `ocx:vMark` の中身は 1 文字
 - [ ] `ocx:corr` は `@orig` を持ち、中身と `@orig` の両方が空ではない
+- [ ] `@henID` を付けた `ocx:del` と `ocx:ins` は、同じ `@henID` のものが一つずつ対になっていて、`ocx:del` が前にある
+- [ ] `@henID` のない `ocx:del`（置き字）の `@orig` は空ではない
+- [ ] `ocx:ins` の中に、原文に書かれている文字（送り仮名など）を入れていない
 - [ ] `ocx:wbr` は `ocx:warigaki` の中だけにある
-- [ ] `ocx:proc` の `@dic`, `@norm` と `ocx:skip` の `@tokenize`, `@pos` は、仕様書の制限語彙のいずれか
+- [ ] `ocx:proc` の `@dic`, `@norm` と `ocx:skip` の `@tokenize`, `@pos`、`ocx:del`・`ocx:ins` の `@mark` は、仕様書の制限語彙のいずれか
 - [ ] `ocx:skip` を入れ子にしておらず、`ocx:skip` の中に `ocx:proc` を置いていない
 
 ---
@@ -352,7 +396,7 @@ TEI の要素を足すときは、次の点に注意します。
 - **`ocx:` を省略できなくなります。** 接頭辞を省略して書いていた場合は、すべての OCX 要素に `ocx:` を付けます。
 - **TEI の要素の中の文字も解析されます。** 見出し（`tei:head`）なども本文として解析されます。解析したくない情報は、属性値か `ocx:comment` に書きます。
 - **使わない TEI 要素があります。** `tei:note`（注記は `ocx:comment`）、`tei:ruby`（ルビは `ocx:r`）、`tei:choice` などです（仕様書 [5.2](ocx-standard.md#52-使用しない-tei-要素と制約)）。
-- **検証には TEI 用の XSD を使います。** `ocx-standard.xsd` の代わりに [ocx-standard-tei.xsd](https://openchj.github.io/schema/ocx/standard/0.6/ocx-standard-tei.xsd) を使います。Schematron は同じものを使えます。
+- **検証には TEI 用の XSD を使います。** `ocx-standard.xsd` の代わりに [ocx-standard-tei.xsd](https://openchj.github.io/schema/ocx/standard/0.7/ocx-standard-tei.xsd) を使います。Schematron は同じものを使えます。
 
 **書誌情報**（題名・著者・底本・ライセンスなど）を記録したい場合は、次のいずれかにします。
 
