@@ -185,7 +185,7 @@
     <xs:complexType>
       <xs:attribute name="henID" type="ocx:nonEmptyString" use="required"/>
       <xs:attribute name="orig" type="ocx:nonEmptyString" use="required"/>
-      <xs:attribute name="henType" type="ocx:henTypeType"/>
+      <xs:attribute name="mark" type="ocx:markType"/>
     </xs:complexType>
   </xs:element>
 
@@ -196,10 +196,24 @@
     </xs:complexType>
   </xs:element>
 
-  <xs:simpleType name="henTypeType">
+  <!-- Kaeriten on the character that is read later (spec 12.1) -->
+  <xs:simpleType name="markType">
     <xs:restriction base="xs:string">
-      <xs:enumeration value="★"/>
-      <xs:enumeration value="▲"/>
+      <xs:enumeration value="レ"/>
+      <xs:enumeration value="二"/>
+      <xs:enumeration value="三"/>
+      <xs:enumeration value="四"/>
+      <xs:enumeration value="中"/>
+      <xs:enumeration value="下"/>
+      <xs:enumeration value="乙"/>
+      <xs:enumeration value="丙"/>
+      <xs:enumeration value="丁"/>
+      <xs:enumeration value="地"/>
+      <xs:enumeration value="人"/>
+      <xs:enumeration value="一レ"/>
+      <xs:enumeration value="上レ"/>
+      <xs:enumeration value="甲レ"/>
+      <xs:enumeration value="天レ"/>
     </xs:restriction>
   </xs:simpleType>
 

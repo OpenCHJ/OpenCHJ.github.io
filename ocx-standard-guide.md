@@ -162,7 +162,7 @@ OCX Standard の文書にすると、次のようになります。
 - `ocx:henOrig` と `ocx:hen` は、同じ `@henID` のものを一つずつ、必ず対にします。`ocx:henOrig` が前です。
 - `@henID` は、一つの `ocx:doc` の中で返読の箇所ごとに違う値にします（`h1`, `h2`, … など）。
 - `ocx:hen` の中には、原文にない文字だけを入れます。上の例の「キ」のように原文に書かれている送り仮名は、`ocx:hen` の外に書きます。
-- 返読の種別を記録する場合は、`ocx:henOrig` の `@henType` に書きます。書ける値は仕様書の制限語彙（`★` `▲`）だけです。
+- 原文に返り点が付いていて、それを記録する場合は、`ocx:henOrig` の `@mark` に返り点の字（`レ`, `二`, `下` など）を書きます（`<ocx:henOrig henID="h1" orig="不" mark="レ"/>`）。書ける値は仕様書 [12.1](ocx-standard.md#121-ocxhenorig-と-ocxhen) の制限語彙だけです。
 - 漢文を訓読せずに原文のまま残す場合は、返読のタグではなく `ocx:skip`（`pos="kanbun"`）を使います（[3.9](#39-解析の制御-ocxproc-と-ocxskip)）。
 
 ### 3.7 注記: `ocx:comment`
@@ -341,7 +341,7 @@ OCX Standard の文書にすると、次のようになります。
 - [ ] `ocx:henOrig` と `ocx:hen` は、同じ `@henID` のものが一つずつ対になっていて、`ocx:henOrig` が前にある
 - [ ] `ocx:hen` の中に、原文に書かれている文字（送り仮名など）を入れていない
 - [ ] `ocx:wbr` は `ocx:warigaki` の中だけにある
-- [ ] `ocx:proc` の `@dic`, `@norm` と `ocx:skip` の `@tokenize`, `@pos`、`ocx:henOrig` の `@henType` は、仕様書の制限語彙のいずれか
+- [ ] `ocx:proc` の `@dic`, `@norm` と `ocx:skip` の `@tokenize`, `@pos`、`ocx:henOrig` の `@mark` は、仕様書の制限語彙のいずれか
 - [ ] `ocx:skip` を入れ子にしておらず、`ocx:skip` の中に `ocx:proc` を置いていない
 
 ---
