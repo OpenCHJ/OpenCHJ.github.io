@@ -7,6 +7,8 @@
  *
  *   不㆑猒(ズ)      -> <ocx:del henID="h1" orig="不" mark="レ"/>猒<ocx:ins henID="h1">ズ</ocx:ins>
  *
+ * 返り点は、手で入力しやすい代用表記（不ﾚ知2其人1）でも書ける。
+ *
  * ブラウザでは window.kunten2ocx、Node.js では require() で使える。
  */
 (function (root, factory) {
@@ -27,6 +29,13 @@
     '㆖': '上', '㆗': '中', '㆘': '下',
     '㆙': '甲', '㆚': '乙', '㆛': '丙', '㆜': '丁',
     '㆝': '天', '㆞': '地', '㆟': '人'
+  };
+  // 代用表記: 漢字（と送り仮名・( )）の直後に書いた場合だけ、返り点として扱う
+  var ALT_NAME = {
+    '\uFF9A': 'レ',                              // ﾚ（半角カタカナ）
+    '1': '一', '2': '二', '3': '三', '4': '四',
+    'j': '上', 'c': '中', 'g': '下',
+    'k': '甲', 'o': '乙', 'h': '丙', 't': '丁'
   };
   var START = { '一': 1, '上': 1, '甲': 1, '天': 1 }; // 返読が始まる字に付く返り点
   var NEXT = { // 次に読む字の返り点
@@ -77,6 +86,8 @@
     this.base = base;
     this.tail = [];        // [{k: 'k', t: 送り仮名} | {k: 'p', t: ( ) の中身}] を書かれた順に
     this.marks = [];       // 返り点（名前に直したもの）
+    this.alt = '';         // 代用表記で書かれた返り点（書かれたままの文字）
+    this.failed = false;   // 返り点の対応が取れなかった
     this.children = [];    // この字を読んだ直後に返って読む字
     this.emitted = false;
     this.deferred = false; // 後から返って読む字か
@@ -90,7 +101,7 @@
   };
   Unit.prototype.orig = function () { return this.base + this.okuri(); };
 
-  function parse(text, warn) {
+  function parse(text, warn, useAlt) {
     var s = Array.from(text); // サロゲートペアの漢字も 1 文字として扱う
     var i = 0, tokens = [];
 
@@ -128,6 +139,10 @@
           i = j;
         } else if (has(MARK_NAME, c)) {
           u.marks.push(MARK_NAME[c]);
+          i++;
+        } else if (useAlt && has(ALT_NAME, c.toLowerCase())) {
+          u.marks.push(ALT_NAME[c.toLowerCase()]);
+          u.alt += c;
           i++;
         } else if (OPEN_SUPP.indexOf(c) >= 0) {
           var body = group(CLOSE_SUPP);
@@ -184,6 +199,11 @@
     }
   }
 
+  // 対応の取れない代用表記は、本文の数字・英字かもしれないので、消さずに残す
+  function keepNote(u) {
+    return u.alt ? '（「' + u.alt + '」は本文の文字として残します）' : '';
+  }
+
   // units に children（直後に返って読む字）を設定する
   function readingOrder(units, warn) {
     function emit(i) {
@@ -210,7 +230,8 @@
           }
         }
         if (!found && u.start) {
-          warn('「' + u.base + '」の ' + u.start + ' 点に対応する返り点が見つかりません');
+          u.failed = true;
+          warn('「' + u.base + '」の ' + u.start + ' 点に対応する返り点が見つかりません' + keepNote(u));
         }
       }
     }
@@ -218,7 +239,8 @@
     units.forEach(function (u, i) { if (!u.deferred) emit(i); });
     units.forEach(function (u) {
       if (!u.emitted) {
-        warn('「' + u.base + '」の返り点（' + u.marks.join('') + '）の返る先が見つかりません。原文の位置のままにします');
+        u.failed = true;
+        warn('「' + u.base + '」の返り点（' + u.marks.join('') + '）の返る先が見つかりません。原文の位置のままにします' + keepNote(u));
         u.deferred = u.saidoku = false;
         u.delMark = null;
       }
@@ -315,7 +337,7 @@
         out += self.ins(sl.t); // 補読
       }
     });
-    return out + landing.slice(n).map(put).join('');
+    return out + landing.slice(n).map(put).join('') + (u.failed ? escapeText(u.alt) : '');
   };
 
   // 「。」（直後の閉じ括弧を含む）のあとに文境界を入れる
@@ -327,6 +349,7 @@
     prefix: 'ocx:',   // 要素名の接頭辞（'' で省略）
     mark: true,       // 返り点を mark 属性に記録する
     saidoku: true,    // 再読文字を自動で判定する
+    alt: true,        // 代用表記（ﾚ 1 2 3 4 j c g k o h t）を返り点として扱う
     idPrefix: 'h',    // henID の接頭辞
     idStart: 1,       // henID の開始番号
     eos: false,       // 「。」のあとに eos を入れる
@@ -341,7 +364,7 @@
 
   // 1 行（改行を含まない文字列）を変換する。{xml, nextId} を返す
   function convertLine(line, o, warn) {
-    var tokens = parse(line, warn);
+    var tokens = parse(line, warn, o.alt);
     var units = tokens.filter(function (t) { return t instanceof Unit; });
     units.forEach(function (u) { classify(u, warn, o.saidoku); });
     readingOrder(units, warn);
@@ -406,6 +429,7 @@
     restore: restore,
     MARKS: Object.keys(MARK_NAME).concat([TATE]),
     MARK_NAME: MARK_NAME,
+    ALT_NAME: ALT_NAME,
     TATE: TATE,
     SAIDOKU: SAIDOKU
   };

@@ -256,4 +256,42 @@ for (const c of WARN_CASES) {
   assert.strictEqual(r.xml, '<ocx:del henID="h1" orig="不" mark="レ"/>\u{20BB7}<ocx:ins henID="h1">不</ocx:ins>');
   n++;
 }
+// 代用表記: 漢文用記号で書いた場合と同じ出力になる
+for (const [alt, std] of [
+  ['不ﾚ猒(ズ)', '不㆑猒(ズ)'],
+  ['不ﾚ知2其人1', '不㆑知㆓其人㆒'],
+  ['有g能為2狗盗1者j', '有㆘能為㆓狗盗㆒者㆖'],
+  ['有G能為2狗盗1者J', '有㆘能為㆓狗盗㆒者㆖'],
+  ['欲3得2其人1', '欲㆔得㆓其人㆒'],
+  ['甲2乙1ﾚ丙', '甲㆓乙㆒㆑丙'],
+  ['不ﾚ知ラ2其ノ人ヲ1', '不㆑知ラ㆓其ノ人ヲ㆒'],
+  ['未ダﾚ知ラ(ズ)', '未ダ㆑知ラ(ズ)'],
+  ['使2人(ヲシテ)往1', '使㆓人(ヲシテ)往㆒'],
+  ['為t知h其o人k', '為㆜知㆛其㆚人㆙'],
+  ['聞g知c其人j', '聞㆘知㆗其人㆖'],
+  ['不ﾚ知㆓其人1', '不㆑知㆓其人㆒'],
+]) {
+  const a = k.convert(alt), b = k.convert(std);
+  assert.strictEqual(a.xml, b.xml, alt);
+  assert.deepStrictEqual(a.warnings, b.warnings, alt + '（警告）');
+  assert.ok(/henID/.test(a.xml), alt + '（返読として変換されている）');
+  n++;
+}
+// 代用表記にしない場合: 漢字の直後でない数字・英字、全角、オプションで無効にした場合
+for (const [src, opts] of [
+  ['1知', undefined], ['知、1人', undefined], ['不１知２', undefined], ['不ｊ知', undefined],
+  ['不ﾚ知2其人1', { alt: false }],
+]) {
+  const r = k.convert(src, opts);
+  assert.strictEqual(r.xml, src, src);
+  assert.deepStrictEqual(r.warnings, [], src);
+  n++;
+}
+// 対応の取れない代用表記は、本文の文字として残し、警告を出す
+for (const src of ['巻1', '第2章', '1知2', '知ラt']) {
+  const r = k.convert(src);
+  assert.strictEqual(r.xml, src, src);
+  assert.ok(r.warnings.length > 0 && /本文の文字として残します/.test(r.warnings[0].message), src + '（警告）');
+  n++;
+}
 console.log('ok: ' + n + ' 件');

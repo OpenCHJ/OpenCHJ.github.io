@@ -54,6 +54,7 @@
     var opts = {
       mark: $('k2o-mark').checked,
       saidoku: $('k2o-saidoku').checked,
+      alt: $('k2o-alt').checked,
       prefix: $('k2o-prefix').checked ? 'ocx:' : '',
       eos: $('k2o-eos').checked,
       doc: $('k2o-doc').checked ? { textID: $('k2o-textid').value, corpusName: $('k2o-corpus').value } : null
@@ -73,7 +74,7 @@
   }
 
   input.addEventListener('input', run);
-  ['k2o-mark', 'k2o-saidoku', 'k2o-prefix', 'k2o-eos', 'k2o-doc'].forEach(function (id) {
+  ['k2o-mark', 'k2o-saidoku', 'k2o-alt', 'k2o-prefix', 'k2o-eos', 'k2o-doc'].forEach(function (id) {
     $(id).addEventListener('change', run);
   });
   ['k2o-textid', 'k2o-corpus'].forEach(function (id) { $(id).addEventListener('input', run); });
