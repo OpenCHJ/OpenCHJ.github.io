@@ -345,7 +345,8 @@
     return out + (placed ? '' : this.kids(u)) + (u.failed ? escapeText(u.alt) : '');
   };
 
-  // 「。」（直後の閉じ括弧を含む）のあとに文境界を入れる
+  // 「。」（直後の閉じ括弧を含む）のあとに文境界を入れる。
+  // s は本文の地の文（タグにする前の文字列）。( ) { } [ ] の中の「。」には入れない
   function addEos(s, prefix) {
     return s.replace(/。[」』）]*/g, function (m) { return m + '<' + prefix + 'eos/>'; });
   }
@@ -374,14 +375,14 @@
     units.forEach(function (u) { classify(u, warn, o.saidoku); });
     readingOrder(units, warn);
     var w = new Writer(o, warn);
+    var withEos = o.eos || o.doc;
     units.forEach(function (u) { if (u.deferred || u.yomi !== null) u.henId = w.newId(); });
     var xml = tokens.map(function (t) {
       if (t instanceof Unit) return w.unit(t);
       if (t.type === 'okiji') return w.del(t.t);
       if (t.type === 'supp') return w.ins(t.t);
-      return escapeText(t.t);
+      return withEos ? addEos(escapeText(t.t), o.prefix) : escapeText(t.t);
     }).join('');
-    if (o.eos || o.doc) xml = addEos(xml, o.prefix);
     return { xml: xml, nextId: w.n };
   }
 
