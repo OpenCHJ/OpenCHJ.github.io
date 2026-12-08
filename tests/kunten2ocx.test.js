@@ -360,4 +360,24 @@ for (const [src, want, orig] of [
     n++;
   }
 }
+// 文境界は地の文の「。」にだけ入れる（属性値や ins の中には入れない）
+for (const [src, want, orig] of [
+  ['学[而。]時', '学<ocx:del orig="而。"/>時', '学而。時'],
+  ['習(ふ。)之', '習<ocx:ins>ふ。</ocx:ins>之', '習之'],
+  ['不{ず。}㆑知', '<ocx:del henID="h1" orig="不" mark="レ"/>知<ocx:ins henID="h1">ず。</ocx:ins>', '不知'],
+  ['不㆑知。「不㆑猒。」[而。]', '<ocx:del henID="h1" orig="不" mark="レ"/>知<ocx:ins henID="h1">不</ocx:ins>。<ocx:eos/>「' +
+    '<ocx:del henID="h2" orig="不" mark="レ"/>猒<ocx:ins henID="h2">不</ocx:ins>。」<ocx:eos/><ocx:del orig="而。"/>', '不知。\n「不猒。」\n而。'],
+]) {
+  for (const opts of [{ eos: true }, { doc: { textID: 'T', corpusName: 'C' } }]) {
+    const r = k.convert(src, opts);
+    assert.ok(!/="[^"]*</.test(r.xml), src + '（属性値にタグが入らない）');
+    assert.ok(!/<ocx:ins[^>]*>[^<]*<ocx:eos/.test(r.xml), src + '（ins の中に eos が入らない）');
+    if (opts.eos) {
+      assert.strictEqual(r.xml, want, src);
+      assert.strictEqual(k.restore(r.xml), orig, src + '（原文の復元）');
+    }
+    assert.deepStrictEqual(r.warnings, [], src + '（警告なし）');
+    n++;
+  }
+}
 console.log('ok: ' + n + ' 件');
