@@ -30,3 +30,78 @@ body {
 .main-content pre > code {
   font-family: "OpenCHJ Kunten", Consolas, "Liberation Mono", Menlo, Courier, monospace;
 }
+
+/* ===== サイト共通メニュー（_layouts/default.html、_data/nav.yml） ===== */
+.site-nav ul,
+.sub-nav ul,
+.footer-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ヘッダーのメニュー */
+.site-nav {
+  margin-top: 1.5rem;
+}
+.site-nav ul {
+  justify-content: center;
+  gap: 0.4rem 0.5rem;
+}
+.site-nav a {
+  display: block;
+  padding: 0.35rem 0.9rem;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.9rem;
+  white-space: nowrap;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 0.3rem;
+}
+.site-nav a:hover {
+  color: #fff;
+  text-decoration: none;
+  background-color: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+.site-nav a[aria-current] {
+  color: #155799;
+  font-weight: bold;
+  background-color: #fff;
+  border-color: #fff;
+}
+
+/* OpenCHJ XML 関連ページのメニュー（本文の上） */
+.sub-nav {
+  margin-bottom: 2rem;
+  padding: 0.6rem 1rem;
+  font-size: 0.9rem;
+  background-color: #f3f6fa;
+  border: 1px solid #dce6f0;
+  border-radius: 0.3rem;
+}
+.sub-nav ul {
+  gap: 0.2rem 1.25rem;
+}
+.sub-nav a[aria-current] {
+  color: #24292e;
+  font-weight: bold;
+}
+
+/* フッターのメニュー */
+.footer-nav {
+  margin-bottom: 1.5rem;
+  font-size: 0.9rem;
+}
+.footer-nav ul {
+  gap: 0.2rem 1.25rem;
+}
+.footer-nav ul + ul {
+  margin-top: 0.5rem;
+}
+.footer-nav a[aria-current] {
+  color: inherit;
+  font-weight: bold;
+}

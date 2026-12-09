@@ -187,7 +187,3 @@
 - 出力は OCX の断片です。文書として検証する場合は、「`doc` で囲む」を選ぶか、`ocx:doc` と文境界（`ocx:eos`）を加えてください（[OCX Standard 付録 B.1](ocx-standard.md#b1-スキーマ)）。
 
 プログラムは [kunten2ocx.js](assets/js/kunten2ocx.js) です。Node.js からも `require()` で使えます。
-
-------
-
-| [TOP](index.md) | [OpenCHJ XML](ocx.md) | [OCX Standard](ocx-standard.md) | [OCX Standard の作り方](ocx-standard-guide.md) |

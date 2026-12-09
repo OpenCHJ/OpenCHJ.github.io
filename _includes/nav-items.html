@@ -1,0 +1,8 @@
+{%- comment -%} メニュー項目の <li> を出力する。引数: items（_data/nav.yml のリスト）、in_ocx（OCX 関連ページかどうか） {%- endcomment -%}
+{%- for item in include.items -%}
+  {%- assign current = false -%}
+  {%- if page.url == item.url -%}{%- assign current = "page" -%}
+  {%- elsif item.section == "ocx" and include.in_ocx -%}{%- assign current = "true" -%}
+  {%- endif %}
+        <li><a href="{{ item.url | relative_url }}"{% if current %} aria-current="{{ current }}"{% endif %}>{{ item.title }}</a></li>
+{%- endfor -%}
