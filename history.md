@@ -83,7 +83,3 @@
 
 ### 2025.12
 - [OCX mini](ocx-mini.md)（ドラフト）と XSD・ODD、[OCX Standard v0.5](ocx-standard_v05.md)（ドラフト）を公開
-
-------
-
-| [TOP](index.md) | [更新履歴](history.md) | [整備中の資料・作品](ongoing.md) | [語数について](wc.md) |

@@ -1,0 +1,44 @@
+# サイト共通メニュー。ここを書き換えると全ページのメニューが変わります。
+# url はサイト内のページなら "/" から始めるパス、外部サイトなら完全な URL。
+
+# ページ上部（ヘッダー）とフッターに出す、サイト内の主なページ
+main:
+  - title: TOP
+    url: /
+  - title: 更新履歴
+    url: /history.html
+  - title: 整備中の資料・作品
+    url: /ongoing.html
+  - title: 語数について
+    url: /wc.html
+  - title: OpenCHJ XML
+    url: /ocx.html
+    section: ocx   # ファイル名に "ocx" を含むページでも現在地として強調する
+  - title: イベント
+    url: /event.html
+
+# OpenCHJ XML 関連ページ（ファイル名に "ocx" を含むページ）の本文の上に出すメニュー
+ocx:
+  - title: OCX mini
+    url: /ocx-mini.html
+  - title: OCX Standard
+    url: /ocx-standard.html
+  - title: 作り方（OCX タグ）
+    url: /ocx-standard-guide.html
+  - title: 作り方（XHTML）
+    url: /ocx-standard-xhtml-guide.html
+  - title: 形態論情報データ
+    url: /ocx-morph.html
+  - title: 返り点変換ツール
+    url: /kunten2ocx.html
+
+# フッターに出す外部リンク
+external:
+  - title: OpenCHJ リポジトリ
+    url: https://github.com/OpenCHJ
+  - title: OpenCHJ 中納言
+    url: https://chunagon.ninjal.ac.jp/open-chj/
+  - title: 「通時コーパス」プロジェクト
+    url: https://www.ninjal.ac.jp/research/cr-project/project-4/diachronic-corpus/
+  - title: 国立国語研究所
+    url: https://www.ninjal.ac.jp
