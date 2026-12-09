@@ -11,11 +11,9 @@ main:
     url: /ongoing.html
   - title: 語数について
     url: /wc.html
-  - title: OpenCHJ XML
+  - title: XML文書定義
     url: /ocx.html
     section: ocx   # ファイル名に "ocx" を含むページでも現在地として強調する
-  - title: イベント
-    url: /event.html
 
 # OpenCHJ XML 関連ページ（ファイル名に "ocx" を含むページ）の本文の上に出すメニュー
 ocx:
